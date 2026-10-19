@@ -52,7 +52,9 @@ def get_config() -> tuple[str, str, str] | None:
     if not region or not device_arn or not bucket:
         return None
     parts = device_arn.split(":", 5)
-    if len(parts) != 6 or parts[2] != "braket" or parts[3] != region:
+    # Managed Braket devices use an empty region segment:
+    # arn:aws:braket:::device/quantum-simulator/amazon/sv1
+    if len(parts) != 6 or parts[2] != "braket" or parts[3] not in ("", region):
         return None
     return region, device_arn, bucket
 
