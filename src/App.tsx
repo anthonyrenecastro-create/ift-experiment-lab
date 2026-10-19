@@ -28,6 +28,7 @@ function MainResearchContent() {
           <WaveFormBridgingSection />
           <MultiGenusSection />
           <HeroChaosSection />
+          <BraketConsoleSection />
           <BenchmarkDashboardSection />
         </>
       )}
@@ -38,6 +39,7 @@ function MainResearchContent() {
           <HeroChaosSection />
           <ManifoldControllerSection />
           <TdaExplorerSection />
+          <BraketConsoleSection />
           <BenchmarkDashboardSection />
         </>
       )}
