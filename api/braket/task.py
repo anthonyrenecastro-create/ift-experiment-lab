@@ -8,7 +8,7 @@ import sys
 from urllib.parse import urlparse, parse_qs
 
 sys.path.insert(0, os.path.dirname(__file__))
-from _lib import _send, check_token, task_record, save_task_record
+from _lib import _send, check_token, task_record, save_task_record, get_stored_task_record
 
 
 class handler(BaseHTTPRequestHandler):
@@ -30,7 +30,14 @@ class handler(BaseHTTPRequestHandler):
             record = task_record(task_arn, region)
             # Refresh the stored backend record; once measurements are
             # retrieved for a COMPLETED task they persist with the record.
+            # Merge: preserve enrichment fields (experimentType, label,
+            # encodingAngles, fieldProvenance) that the live Braket API
+            # does not return.
             try:
+                stored = get_stored_task_record(task_arn) or {}
+                for key in ("experimentType", "label", "encodingAngles", "fieldProvenance"):
+                    if key in stored and key not in record:
+                        record[key] = stored[key]
                 save_task_record(record)
             except Exception:
                 pass
