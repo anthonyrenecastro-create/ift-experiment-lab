@@ -106,8 +106,11 @@ class handler(BaseHTTPRequestHandler):
             if not task_arn:
                 _send(self, 502, {"detail": "Braket did not return a task ARN"})
                 return
-        except (NoCredentialsError, BotoCoreError, ClientError):
-            _send(self, 502, {"detail": "Braket field-experiment submission failed"})
+        except (NoCredentialsError, BotoCoreError, ClientError) as e:
+            _send(self, 502, {"detail": f"Braket field-experiment submission failed: {type(e).__name__}: {str(e)[:300]}"})
+            return
+        except Exception as e:
+            _send(self, 502, {"detail": f"Braket field-experiment error: {type(e).__name__}: {str(e)[:300]}"})
             return
 
         record = {
