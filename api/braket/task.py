@@ -32,8 +32,8 @@ class handler(BaseHTTPRequestHandler):
             _send(self, 403, {"detail": str(e)})
         except ValueError as e:
             _send(self, 502, {"detail": str(e)})
-        except Exception:
-            _send(self, 502, {"detail": "Unable to retrieve the Braket task record"})
+        except Exception as e:
+            _send(self, 502, {"detail": f"Unable to retrieve the Braket task record: {type(e).__name__}: {str(e)[:300]}"})
 
     def log_message(self, *args):
         pass
