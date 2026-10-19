@@ -28,6 +28,12 @@ class handler(BaseHTTPRequestHandler):
                     info["sts"] = ident.get("Arn")
                 except Exception as e:
                     info["sts_error"] = f"{type(e).__name__}: {str(e)[:200]}"
+                try:
+                    dev = s.client("braket").get_device(deviceArn=os.getenv("BRAKET_DEVICE_ARN"))
+                    info["device_status"] = dev.get("deviceStatus")
+                    info["device_name"] = dev.get("deviceName")
+                except Exception as e:
+                    info["device_error"] = f"{type(e).__name__}: {str(e)[:300]}"
         except Exception as e:
             info["boto3_error"] = f"{type(e).__name__}: {str(e)[:200]}"
         body = json.dumps(info).encode()
