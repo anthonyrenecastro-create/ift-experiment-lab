@@ -14,6 +14,7 @@ import { DocModal } from './components/modals/DocModal.tsx';
 import { AwsDeployModal } from './components/modals/AwsDeployModal.tsx';
 import { GeminiAnalystModal } from './components/modals/GeminiAnalystModal.tsx';
 import { TraceabilityModal } from './components/modals/TraceabilityModal.tsx';
+import { BraketConsoleSection } from './components/sections/BraketConsoleSection.tsx';
 
 function MainResearchContent() {
   const { researchMode, setActiveModal } = useExperiment();
@@ -63,6 +64,7 @@ function MainResearchContent() {
             </div>
           </div>
           <ManifoldControllerSection />
+          <BraketConsoleSection />
           <TdaExplorerSection />
           <BenchmarkDashboardSection />
         </>
