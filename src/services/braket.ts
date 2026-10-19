@@ -44,10 +44,16 @@ export interface LocalSimulationResult {
   measurementCounts: Record<string, number>;
 }
 
+const API_TOKEN = (import.meta as any).env?.VITE_IFT_API_TOKEN as string | undefined;
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(API_TOKEN ? { 'X-IFT-API-Token': API_TOKEN } : {}),
+      ...init?.headers,
+    },
   });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
@@ -68,19 +74,20 @@ export function runLocalQuantumSimulation(shots: number): Promise<LocalSimulatio
 }
 
 export async function submitBraketTask(shots: number): Promise<BraketTaskRecord> {
-  return validateBraketTask(await request<unknown>('/api/braket/tasks', {
+  return validateBraketTask(await request<unknown>('/api/braket/submit', {
     method: 'POST',
     body: JSON.stringify({ shots }),
   }));
 }
 
 export async function getBraketTask(taskArn: string): Promise<BraketTaskRecord> {
-  return validateBraketTask(await request<unknown>(`/api/braket/tasks/${encodeURIComponent(taskArn)}`));
+  return validateBraketTask(await request<unknown>(`/api/braket/task?taskArn=${encodeURIComponent(taskArn)}`));
 }
 
 export async function cancelBraketTask(taskArn: string): Promise<BraketTaskRecord> {
-  return validateBraketTask(await request<unknown>(`/api/braket/tasks/${encodeURIComponent(taskArn)}/cancel`, {
+  return validateBraketTask(await request<unknown>('/api/braket/cancel', {
     method: 'POST',
+    body: JSON.stringify({ taskArn }),
   }));
 }
 
