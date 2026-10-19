@@ -24,7 +24,7 @@ export const DocModal: React.FC = () => {
                 {isArch ? 'docs/architecture.md' : 'docs/experiment_protocol.md'}
               </h3>
               <p className="text-xs text-slate-400">
-                {isArch ? 'System Design & Module Architecture' : 'Physical Execution Protocol & Invariant Audit'}
+                {isArch ? 'Current System Design & Module Architecture' : 'Numerical Model Protocol & Invariant Audit'}
               </p>
             </div>
           </div>
@@ -46,13 +46,12 @@ export const DocModal: React.FC = () => {
                 1. System Overview &amp; Data Pipeline
               </h2>
               <p>
-                The <code>ift-quantum-circuit-experiment-main</code> architecture couples continuous classical non-linear dynamics 
-                with discrete quantum manifold circuits. The execution pipeline follows three stratified layers:
+                This repository contains a React research interface, browser-based illustrative models, and an optional Python numerical/API backend. No circuit synthesis or quantum hardware result is bundled:
               </p>
               <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs space-y-1">
-                <div>• <strong>Data Layer:</strong> <code>src/providers/classical_lorenz.py</code> (4th-order Runge Kutta chaotic stream)</div>
-                <div>• <strong>Synthesis Layer:</strong> <code>src/providers/classiq_provider.py</code> (Algorithmic circuit synthesis &amp; Hamiltonian compilation)</div>
-                <div>• <strong>Topological Layer:</strong> <code>src/manifold/mesh.py</code> &amp; <code>src/topology/surgery.py</code> (Persistent homology invariants)</div>
+                <div>• <strong>Frontend:</strong> <code>src/simulation/</code> (browser-side Lorenz, topology, and proposed PDE models)</div>
+                <div>• <strong>Scientific backend:</strong> <code>backend/scientific.py</code> (periodic 1D ten-field integration with stated approximations)</div>
+                <div>• <strong>Cloud task API:</strong> <code>backend/app.py</code> (optional Braket task operations; AWS credentials stay server-side)</div>
               </div>
 
               <h2 className="text-lg font-bold text-cyan-300 border-b border-slate-800 pb-2 pt-2">
@@ -67,16 +66,14 @@ export const DocModal: React.FC = () => {
                 W<sub>&gamma;</sub> = P exp( i ∮<sub>&gamma;</sub> A<sub>&mu;</sub> dx<sup>&mu;</sup> )
               </div>
               <p>
-                Because loop &gamma; cannot be smoothly contracted to a single point without slicing the handle, local thermal phonons 
-                or dephasing perturbations cannot flip the logical state without generating a macroscopic topological defect.
+                This expression is theoretical context only. The current mesh visualization does not encode a state on this surface, and no immunity to local noise is demonstrated.
               </p>
 
               <h2 className="text-lg font-bold text-cyan-300 border-b border-slate-800 pb-2 pt-2">
-                3. Classiq Compiler Integration
+                3. Quantum execution status
               </h2>
               <p>
-                Classiq’s synthesis engine automatically maps the manifold adjacency graph into native hardware coupling trees, 
-                reducing two-qubit gate depth by 70% and suppressing noise syndromes via topological stabilizer surgery.
+                No Classiq or Qiskit integration exists in this repository. Amazon Braket task submission is available only when backend authentication, region, device ARN, and S3 output bucket are configured. A task record and retrieved measurements are required before the UI reports completion.
               </p>
             </>
           ) : (
@@ -85,28 +82,28 @@ export const DocModal: React.FC = () => {
                 Laboratory Experiment Protocol (v2.4)
               </h2>
               <p>
-                Follow these reproducible stages to initialize, synthesize, and benchmark the IFT quantum experiment on hardware backends:
+                The following stages describe reproducible model checks. They do not constitute a physical laboratory protocol or claim to execute a quantum circuit:
               </p>
               
               <div className="space-y-3 font-mono text-xs">
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
                   <span className="text-cyan-400 font-bold block mb-1">Stage 1: Calibration &amp; Seed Initialization</span>
-                  Initialize RK4 integrator with Prandtl &sigma;=10.0, Rayleigh &rho;=28.0, and geometric factor &beta;=8/3. Run 2,000 steps to reach the strange attractor manifold.
+                  Run the browser Lorenz simulation with recorded parameters and timestep. Treat the generated trajectory as a classical numerical simulation.
                 </div>
 
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
                   <span className="text-purple-400 font-bold block mb-1">Stage 2: Manifold Discretization &amp; Betti Verification</span>
-                  Partition phase space into 36 qubit nodal registers on a genus-2 double-torus. Compute Vietoris-Rips filtration with GUDHI to verify Betti invariant &beta;<sub>1</sub> &ge; 4.
+                  Inspect generated graph geometry and analytic genus formulas. The mesh is not a device topology, and no GUDHI persistent-homology computation is present.
                 </div>
 
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
                   <span className="text-emerald-400 font-bold block mb-1">Stage 3: Circuit Synthesis &amp; Hardware Deployment</span>
-                  Pass the target Hamiltonian to <code>classiq_provider.py</code>. Synthesize circuit and dispatch to Amazon Braket superconducting QPU or SV1 tensor-network simulator.
+                  Run <code>backend.scientific.run_ten_field_simulation</code> for the numerical PDE model. Braket submission requires explicit backend configuration and is a separate workflow.
                 </div>
 
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
                   <span className="text-amber-400 font-bold block mb-1">Stage 4: Randomized Benchmarking &amp; Surgery Audit</span>
-                  Measure quantum state tomography and syndrome recovery rate. If coupling error exceeds &epsilon; &gt; 0.01, trigger automated topological surgery to excise noise-leaking couplers.
+                  Record grid spacing, integration tolerances, boundary conditions, and model provenance. There are no state-tomography or syndrome measurements unless returned by an actual backend task.
                 </div>
               </div>
             </>

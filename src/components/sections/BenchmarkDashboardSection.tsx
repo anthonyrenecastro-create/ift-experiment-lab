@@ -59,21 +59,20 @@ export const BenchmarkDashboardSection: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2 mb-3 font-mono text-xs">
               <span className="px-3 py-1 rounded-full bg-cyan-950/70 border border-cyan-800/60 text-cyan-400 flex items-center gap-1.5">
                 <BarChart3 className="w-3.5 h-3.5" />
-                <span>Phase 9 • Reproducible Benchmark Suite</span>
+                <span>Illustrative Comparison • Synthetic Demonstration</span>
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 text-[10px] font-semibold">
-                [NUMERICAL_SIMULATION]
+                [SYNTHETIC_DEMONSTRATION]
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-800 text-[10px] font-semibold">
-                [CLOUD_QUANTUM_SIMULATION]
+                [NO AWS TASK DATA]
               </span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight font-sans">
               Reproducible <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-amber-300 to-emerald-400">Benchmark Dashboard</span>
             </h2>
             <p className="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl font-sans">
-              Side-by-side comparative analysis of unmitigated hardware decoherence versus the Classiq-synthesized IFT adaptive manifold. 
-              All curves distinguish simulated models from laboratory physical experiments.
+              Generated example curves for exercising the comparison interface. These are not hardware or cloud-simulator measurements and establish no advantage for either pathway.
             </p>
           </div>
 
@@ -126,17 +125,16 @@ export const BenchmarkDashboardSection: React.FC = () => {
               <div className="flex items-center gap-2.5">
                 <div className="w-3 h-3 rounded-full bg-rose-500"></div>
                 <h3 className="font-mono text-sm font-bold text-white">
-                  Left Pane: Raw Hardware Noise
+                  Synthetic baseline illustration
                 </h3>
               </div>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800">
-                src/quantum/hardware_provider.py
+                No hardware data source
               </span>
             </div>
 
             <p className="text-xs text-slate-400 mb-4 leading-relaxed">
-              Execution on standard superconducting physical hardware. Susceptible to unmitigated T₁ relaxation, 
-              T₂ dephasing, and non-local crosstalk errors without geometric protection.
+              Illustrative values only. No physical device was queried and no hardware noise was measured.
             </p>
 
             <div className="grid grid-cols-3 gap-3 font-mono text-center mb-4">
@@ -186,22 +184,21 @@ export const BenchmarkDashboardSection: React.FC = () => {
               <div className="flex items-center gap-2.5">
                 <div className="w-3 h-3 rounded-full bg-emerald-400"></div>
                 <h3 className="font-mono text-sm font-bold text-white">
-                  Right Pane: Classiq + IFT Optimized
+                  Synthetic comparison illustration
                 </h3>
               </div>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">
-                src/quantum/classiq_provider.py
+                No Classiq data source
               </span>
             </div>
 
             <p className="text-xs text-slate-400 mb-4 leading-relaxed">
-              High-genus manifold topological synthesis via Classiq compiler. Information is globally encoded in 
-              homology invariants, suppressing local phase errors by orders of magnitude.
+              Illustrative values only. No Classiq compilation, quantum circuit, or noise mitigation was executed.
             </p>
 
             <div className="grid grid-cols-3 gap-3 font-mono text-center mb-4">
               <div className="p-3 bg-slate-950/90 rounded-xl border border-slate-800/80">
-                <span className="text-[10px] text-slate-400 block">Protected Fidelity</span>
+                  <span className="text-[10px] text-slate-400 block">Example fidelity</span>
                 <span className="text-base font-bold text-emerald-400">
                   {(currentMetric.optimizedFidelity * 100).toFixed(1)}%
                 </span>
@@ -222,7 +219,7 @@ export const BenchmarkDashboardSection: React.FC = () => {
 
             {/* Stabilized Signal Mini-Waveform */}
             <div className="p-3 bg-slate-950/70 rounded-xl border border-slate-800/60 font-mono text-[11px] text-slate-400">
-              <span className="text-emerald-400 font-semibold block mb-1">Protected Homology Signal:</span>
+              <span className="text-emerald-400 font-semibold block mb-1">Generated example signal:</span>
               <div className="flex items-center gap-1 h-6">
                 {Array.from({ length: 24 }).map((_, i) => {
                   const stability = Math.max(0.85, 0.96 - (i * 0.003) + (Math.sin(i * 0.8) * 0.02));
@@ -251,7 +248,7 @@ export const BenchmarkDashboardSection: React.FC = () => {
                 </span>
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Observed empirical performance data matching paired_benchmark.json
+                Generated demonstration data; no observed or empirical dataset is loaded.
               </p>
             </div>
 
@@ -351,11 +348,11 @@ export const BenchmarkDashboardSection: React.FC = () => {
             <div className="flex items-center justify-center gap-6 mt-3 font-mono text-xs">
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-rose-500"></span>
-                <span className="text-slate-300">Raw Hardware Execution</span>
+                <span className="text-slate-300">Synthetic baseline</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-emerald-400"></span>
-                <span className="text-slate-300">Classiq IFT Adaptive Manifold</span>
+                <span className="text-slate-300">Synthetic comparison</span>
               </div>
             </div>
           </div>
@@ -365,7 +362,7 @@ export const BenchmarkDashboardSection: React.FC = () => {
             <div className="flex justify-between items-center text-xs font-mono text-slate-300 mb-2">
               <span>Scrub Circuit Depth: {currentMetric.depth} Cycles</span>
               <span className="text-cyan-400">
-                Fidelity Advantage: +{( (currentMetric.optimizedFidelity - currentMetric.hardwareFidelity) * 100 ).toFixed(1)}%
+                Example fidelity difference: {( (currentMetric.optimizedFidelity - currentMetric.hardwareFidelity) * 100 ).toFixed(1)} percentage points
               </span>
             </div>
             <input
@@ -381,16 +378,16 @@ export const BenchmarkDashboardSection: React.FC = () => {
           {/* Summary Metric Badges */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-800 font-mono text-center">
             <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
-              <span className="text-[11px] text-slate-400 block">Overall Fidelity Gain</span>
-              <span className="text-lg font-bold text-emerald-400">{gain.averageFidelityGain}x</span>
+              <span className="text-[11px] text-slate-400 block">Mean example fidelity difference</span>
+              <span className="text-lg font-bold text-emerald-400">{(gain.meanFidelityDifference * 100).toFixed(2)} pp</span>
             </div>
             <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
-              <span className="text-[11px] text-slate-400 block">Entropy Reduction</span>
-              <span className="text-lg font-bold text-cyan-400">{gain.entropyReductionFactor}x</span>
+              <span className="text-[11px] text-slate-400 block">Mean example entropy difference</span>
+              <span className="text-lg font-bold text-cyan-400">{gain.meanEntropyDifference.toFixed(3)}</span>
             </div>
             <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
-              <span className="text-[11px] text-slate-400 block">Algorithmic Gate Compression</span>
-              <span className="text-lg font-bold text-purple-400">{gain.depthCompression}</span>
+              <span className="text-[11px] text-slate-400 block">Data provenance</span>
+              <span className="text-lg font-bold text-purple-400">Synthetic</span>
             </div>
           </div>
 

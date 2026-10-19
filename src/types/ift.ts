@@ -40,15 +40,15 @@ export interface TopologicalVoid {
   center: [number, number, number];
   radius: number;
   betti: {
-    b0: number; // connected components
-    b1: number; // 1D tunnels / cycles
-    b2: number; // 2D cavities / voids
+    b0: number | null;
+    b1: number | null;
+    b2: number | null;
   };
   persistence: {
-    birth: number;
-    death: number;
-    lifetime: number;
-    confidence: number;
+    birth: number | null;
+    death: number | null;
+    lifetime: number | null;
+    confidence: number | null;
   };
   description: string;
   genusContribution: number;
@@ -61,11 +61,11 @@ export interface GenusGeometryData {
   betti0: number; // 1
   betti1: number; // 2g
   betti2: number; // 1 (closed orientable)
-  laplacianSpectralGap: number;
+  laplacianSpectralGap: number | null;
   nodes: ManifoldNode[];
   edges: ManifoldEdge[];
-  curvatureMean: number;
-  defectDensity: number;
+  curvatureMean: number | null;
+  defectDensity: number | null;
 }
 
 export interface PDEFieldDescriptor {
@@ -94,9 +94,7 @@ export interface WFBMetrics {
   crossSynchronization: number; // 0 to 1
   frequencyLockingIndex: number; // 0 to 1
   spectralCoherence: number; // 0 to 1
-  energyTransferFlux: number; // J/s
   computationalOverheadMs: number;
-  isAdvantageousOverLinear: boolean;
 }
 
 export interface PDESimulationState {
@@ -137,10 +135,10 @@ export interface HypothesisEntry {
   measurableTarget: string;
   nullHypothesis: string;
   conventionalBaseline: string;
-  status: 'SUPPORTED_IN_BOUNDED_REGIME' | 'FALSIFIED_UNDER_RESOLUTION' | 'INCONCLUSIVE_NO_ADVANTAGE' | 'TESTING';
+  status: 'NOT_TESTED' | 'SUPPORTED_IN_BOUNDED_REGIME' | 'FALSIFIED_UNDER_RESOLUTION' | 'INCONCLUSIVE_NO_ADVANTAGE' | 'TESTING';
   empiricalResult: string;
   confidenceInterval: string;
-  reproduciblePValue: number;
+  reproduciblePValue: number | null;
 }
 
 export interface TraceabilityEntry {
@@ -151,7 +149,7 @@ export interface TraceabilityEntry {
   numericalOperator: string;
   implementingFunction: string;
   testFunction: string;
-  status: 'STABLE_CONVERGED' | 'CONDITIONAL_STABILITY' | 'DISSIPATIVE_VERIFIED';
+  status: 'NOT_VALIDATED';
   assumptions: string;
 }
 

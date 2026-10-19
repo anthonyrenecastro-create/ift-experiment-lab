@@ -26,7 +26,7 @@ export const HeroChaosSection: React.FC = () => {
         <div className="max-w-3xl mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/70 border border-cyan-800/60 text-xs font-mono text-cyan-400 mb-4">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>src/dynamics/lorenz.py • Classical Phase Space</span>
+            <span>Browser Lorenz simulation • Classical Phase Space</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight font-sans">
             Classical Chaos to <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-purple-400">Quantum Manifolds</span>
@@ -34,7 +34,7 @@ export const HeroChaosSection: React.FC = () => {
           <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
             In non-linear atmospheric convection, classical trajectories wander unpredictably across strange attractors. 
             Information Field Theory (IFT) generalizes chaotic dynamical systems into probabilistic quantum field states, 
-            where topological manifolds protect quantum information from local thermal decoherence.
+            where the proposed relationship between field dynamics and topology remains a research hypothesis. The displayed manifold models do not demonstrate quantum encoding or protection from decoherence.
           </p>
         </div>
 

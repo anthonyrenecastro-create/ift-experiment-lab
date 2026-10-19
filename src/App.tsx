@@ -51,7 +51,7 @@ function MainResearchContent() {
                   MODE C: HYBRID QUANTUM-CLASSICAL LABORATORY
                 </span>
                 <p className="text-xs sm:text-sm text-slate-300">
-                  Compiles high-genus Riemannian manifold states to Amazon Braket SV1/DM1 and physical Rigetti QPUs via Classiq SDK.
+                  Displays a generated manifold model and the Braket task console. No Classiq compilation or physical topological encoding is claimed.
                 </p>
               </div>
               <button

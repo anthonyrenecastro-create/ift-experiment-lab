@@ -77,7 +77,7 @@ export const Navbar: React.FC = () => {
                 ? 'bg-purple-600 text-white font-bold shadow-md shadow-purple-600/30'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
-            title="Mode C: Quantum-Classical Hybrid (Classiq, Amazon Braket SV1/DM1)"
+            title="Mode C: Hybrid research interface with optional backend-connected Amazon Braket tasks"
           >
             Mode C <span className="hidden lg:inline text-[10px] text-purple-200">(Quantum)</span>
           </button>

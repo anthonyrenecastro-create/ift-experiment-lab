@@ -32,14 +32,13 @@ export const ManifoldControllerSection: React.FC = () => {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/70 border border-purple-800/60 text-xs font-mono text-purple-400 mb-3">
               <Network className="w-3.5 h-3.5" />
-              <span>src/manifold/mesh.py &amp; src/manifold/geometry.py</span>
+              <span>Generated manifold graph model</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight font-sans">
               The Quantum Manifold <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400">Controller</span>
             </h2>
             <p className="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl">
-              Transitioning continuous dynamical flows into discrete quantum circuits. 
-              Information is mapped onto Riemannian geometry where logical qubits correspond to non-contractible homology cycles.
+              Explore a generated graph and analytic surface invariants. No quantum circuit, hardware topology, or logical-qubit encoding is produced by this view.
             </p>
           </div>
 
@@ -90,29 +89,25 @@ export const ManifoldControllerSection: React.FC = () => {
                 </span>
               </div>
               <div className="bg-slate-900/90 border border-slate-800 p-3.5 rounded-xl font-mono">
-                <span className="text-[10px] uppercase text-slate-400 block">Circuit 2-Qubit Depth</span>
-                <span className={`text-base font-semibold ${isAdaptive ? 'text-emerald-400' : 'text-amber-400'}`}>
-                  {configData.circuit_optimization.max_two_qubit_depth} gates
-                </span>
+                <span className="text-[10px] uppercase text-slate-400 block">Circuit depth</span>
+                <span className="text-base font-semibold text-slate-300">Not measured</span>
                 <span className="text-[10px] text-slate-400 block mt-0.5">
-                  {isAdaptive ? '-70.3% gate reduction' : 'Unoptimized transpilation'}
+                  No circuit generated
                 </span>
               </div>
               <div className="bg-slate-900/90 border border-slate-800 p-3.5 rounded-xl font-mono">
-                <span className="text-[10px] uppercase text-slate-400 block">Mean Coherence (T₂)</span>
-                <span className="text-base font-semibold text-purple-400">
-                  {isAdaptive ? '96.8 µs' : '38.6 µs'}
-                </span>
+                <span className="text-[10px] uppercase text-slate-400 block">Coherence time</span>
+                <span className="text-base font-semibold text-slate-300">Not measured</span>
                 <span className="text-[10px] text-slate-400 block mt-0.5">
-                  {isAdaptive ? '+150% decoherence delay' : 'Susceptible to phase drift'}
+                  No physical qubits
                 </span>
               </div>
               <div className="bg-slate-900/90 border border-slate-800 p-3.5 rounded-xl font-mono">
-                <span className="text-[10px] uppercase text-slate-400 block">Ricci Curvature (R)</span>
+                <span className="text-[10px] uppercase text-slate-400 block">Generated curvature parameter</span>
                 <span className="text-base font-semibold text-sky-400">
-                  {isAdaptive ? 'R = -0.15 (Equilibrated)' : 'R = -0.42 (Stress Pinch)'}
+                  {isAdaptive ? 'Model value: -0.15' : 'Model value: -0.42'}
                 </span>
-                <span className="text-[10px] text-slate-400 block mt-0.5">Riemannian curvature</span>
+                <span className="text-[10px] text-slate-400 block mt-0.5">Not computed from a metric</span>
               </div>
             </div>
           </div>
@@ -140,28 +135,28 @@ export const ManifoldControllerSection: React.FC = () => {
 
               <p className="text-xs text-slate-300 leading-relaxed mb-4">
                 {isAdaptive
-                  ? 'Adaptive algorithm re-orients 2-qubit couplers along minimal geodesic distance on the genus-2 manifold, eliminating parasitic cross-talk and minimizing error syndromes.'
-                  : 'Fixed baseline executes on a rigid rectangular grid with fixed nearest-neighbor couplings, accumulating non-local SWAP routing overhead.'}
+                  ? 'Synthetic graph mode changes generated node coordinates and edge parameters. It does not compile circuits, execute on hardware, or demonstrate reduced noise.'
+                  : 'Synthetic reference graph with fixed generated connections; no physical device topology or routing cost is measured.'}
               </p>
 
               {/* Real-time stats */}
               <div className="space-y-2.5 font-mono text-xs">
                 <div className="flex justify-between p-2.5 rounded-lg bg-slate-950/70 border border-slate-800/80">
                   <span className="text-slate-400">Total Qubit Nodes:</span>
-                  <span className="text-white font-semibold">{nodes.length} Physical Qubits</span>
+                  <span className="text-white font-semibold">{nodes.length} Generated model nodes</span>
                 </div>
                 <div className="flex justify-between p-2.5 rounded-lg bg-slate-950/70 border border-slate-800/80">
                   <span className="text-slate-400">Active Entangling Couplers:</span>
-                  <span className="text-cyan-400 font-semibold">{edges.length} CZ Links</span>
+                  <span className="text-cyan-400 font-semibold">{edges.length} Generated graph edges</span>
                 </div>
                 <div className="flex justify-between p-2.5 rounded-lg bg-slate-950/70 border border-slate-800/80">
-                  <span className="text-slate-400">Classiq Synthesis Engine:</span>
+                  <span className="text-slate-400">Model configuration:</span>
                   <span className="text-purple-400 font-semibold">
                     {configData.circuit_optimization.engine}
                   </span>
                 </div>
                 <div className="flex justify-between p-2.5 rounded-lg bg-slate-950/70 border border-slate-800/80">
-                  <span className="text-slate-400">Noise Threshold Cutoff:</span>
+                  <span className="text-slate-400">Synthetic graph threshold:</span>
                   <span className="text-amber-400 font-semibold">
                     {configData.circuit_optimization.noise_threshold}
                   </span>
@@ -173,11 +168,10 @@ export const ManifoldControllerSection: React.FC = () => {
             <div className="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl">
               <div className="flex items-center gap-2 mb-2 text-purple-300 font-mono text-xs font-semibold">
                 <Layers className="w-4 h-4 text-purple-400" />
-                <span>Topological Invariance in IFT</span>
+                <span>Proposed Topological Interpretation</span>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">
-                By modeling the quantum state as an Information Field over a Riemannian manifold with non-trivial first Betti number (&beta;<sub>1</sub> = 4), logical information is encoded in non-local Wilson loops around the manifold handles. 
-                Local noise perturbations cannot disrupt these global topological invariants without spanning the entire perimeter of the handle.
+                Draft-C proposes a relationship between field configurations and manifold topology. This generated graph does not encode a quantum state, evaluate Wilson loops, or test local-noise protection.
               </p>
             </div>
 

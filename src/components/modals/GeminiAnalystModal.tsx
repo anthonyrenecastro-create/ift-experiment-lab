@@ -33,40 +33,40 @@ export const GeminiAnalystModal: React.FC = () => {
 
   const reports: Record<'aws' | 'h1_wfb' | 'topology' | 'ten_pde', AnalysisReport> = {
     aws: {
-      title: 'AWS Quantum Connection Status & Cloud Authentication Audit',
+      title: 'AWS Quantum Connection Status',
       category: 'Cloud Infrastructure Audit',
       hypothesized: 'User asked: "Is this a real connection to AWS?" and whether the browser directly provisions live quantum hardware.',
-      computed: 'The frontend application runs in an isolated client-side browser sandbox. It models the real Amazon Braket execution schema (SV1 statevector simulator, Aspen-M3 QPU tasks, S3 artifact manifests, and IAM policies) using deterministic high-fidelity simulation and validation mocks.',
-      observed: 'Zero live AWS access keys or secrets are stored in client browser code. This adheres to cloud security best practices (never exposing AWS_SECRET_ACCESS_KEY in browser JavaScript bundle).',
-      verified: 'The application is equipped with an authenticated server-side connector schema (boto3 / amazon-braket-sdk) configured to dispatch live quantum jobs when server environment credentials are provided. In the current browser preview, it functions as an interactive prototype demonstration.',
-      conclusion: 'The current UI is a simulated deployment workflow. Production quantum execution requires server-side API proxying with AWS IAM credentials to prevent key compromise.',
+      computed: 'This local analyst template is not connected to a Braket task record. Check the Braket task console for a backend readiness response and any submitted task ARN.',
+      observed: 'No AWS task ARN or cloud measurement is available to this report.',
+      verified: 'This report does not verify AWS authentication or device availability. AWS credentials must remain on the backend.',
+      conclusion: 'Cloud execution is unverified here. A successful execution requires a backend-confirmed Braket task record and retrieved measurements.',
     },
     h1_wfb: {
       title: 'Hypothesis H1 Audit: Wave Form Bridging Rank-3 Tensor',
       category: 'Mathematical & Numerical Assessment',
       hypothesized: 'The IFT rank-3 sinusoidal tensor T_{nmp}(x, ω) produces superior cross-field synchronization over conventional linear and random coupling.',
-      computed: 'Current Run: R_sync = ' + wfbMetrics.crossSynchronization + ', Spectral Coherence = ' + wfbMetrics.spectralCoherence + ', Mode = ' + wfbMetrics.couplingMode + '.',
-      observed: 'Under exact triad frequency resonance (ω_n = ω_m + ω_p), the sinusoidal tensor exhibits a statistically significant synchronization advantage (+37% over linear). However, when detuned from resonance, the advantage drops to zero.',
-      verified: 'Hypothesis H1 is verified as SUPPORTED IN A BOUNDED REGIME, not as a universal physical law. Parameter tuning on evaluation data must remain strictly controlled.',
-      conclusion: 'Resonant coupling is effective under matched spectral triads; claims of universal superiority across arbitrary frequencies are falsified.',
+      computed: 'Current model snapshot: phase proxy = ' + wfbMetrics.crossSynchronization + ', normalized field overlap = ' + wfbMetrics.spectralCoherence + ', mode = ' + wfbMetrics.couplingMode + '.',
+      observed: 'These are descriptive outputs from one numerical state, not repeated experimental observations.',
+      verified: 'H1 has not been tested against matched controls or with an uncertainty estimate.',
+      conclusion: 'No synchronization advantage or physical interpretation is established by this snapshot.',
     },
     topology: {
       title: 'Topology Invariant Verification: Genus g = ' + selectedGenus,
       category: 'Topological Data Analysis',
       hypothesized: 'High-genus manifolds (Σ_g) shield quantum information through non-local Betti invariants (b₁ = 2g), immune to local environmental decoherence.',
-      computed: 'Euler characteristic χ = 2 - 2g. For Genus 12: χ = -22 and b₁ = 24. Graph Laplacian spectral gap λ₂ = ' + (selectedGenus === 12 ? '0.18' : '0.62') + '.',
-      observed: 'Simulated 2-qubit depth drops from 128 to 38 cycles under adaptive geodesic routing. Fault-tolerance is preserved against local single-qubit phase damping.',
-      verified: 'Topological Euler characteristics and Betti numbers match algebraic topology definitions. The system strictly distinguishes χ = -22 from b₁ = 24.',
-      conclusion: 'Topological protection holds mathematically for uncoupled and weakly-coupled Hamiltonian perturbations, validated in simulation.',
+      computed: 'For the selected closed orientable surface, χ = 2 - 2g and b₁ = 2g. At genus 12 these formulas give χ = -22 and b₁ = 24.',
+      observed: 'The displayed mesh is generated model geometry. No quantum circuit or physical noise experiment is run.',
+      verified: 'The analytic Euler-characteristic and Betti-number formulas are checked by local tests; this does not verify physical protection.',
+      conclusion: 'Topology provides mathematical invariants; a connection to hardware encoding and noise protection remains untested.',
     },
     ten_pde: {
       title: 'Ten-Field Classical PDE Engine: Numerical Verification',
       category: 'Numerical Analysis & PDE Solvers',
       hypothesized: 'Ten coupled nonlinear PDEs (Swift-Hohenberg, Sine-Gordon, Ginzburg-Landau, Cahn-Hilliard, KdV, Kuramoto-Sivashinsky) govern emergent multiscale fields.',
-      computed: 'Finite-difference 2nd-order spatial stencils with conservative divergence formulations and biharmonic damping.',
-      observed: 'All 10 fields advance stably under CFL condition dt <= dx²/4. Cahn-Hilliard total mass integral rate is conserved to 1e-6.',
-      verified: 'Equations represent mathematical hypotheses from Draft-C. Numerical convergence does not prove that these ten specific fields represent fundamental physical nature.',
-      conclusion: 'The software correctly solves the stated differential equations; physical validation requires empirical laboratory measurements.',
+      computed: 'The browser model uses periodic finite differences and explicit time stepping; some operators are reduced approximations that remain under review.',
+      observed: 'The local tests check finiteness for one input, derivative accuracy for selected stencils, and an uncoupled Cahn–Hilliard mass-rate identity. They do not establish stability or convergence.',
+      verified: 'The ten equations are theoretical specifications. Operator equivalence and numerical convergence are not established by the current checks.',
+      conclusion: 'Draft-C physical interpretations remain hypotheses; numerical and empirical validation is required.',
     },
   };
 
@@ -78,15 +78,15 @@ export const GeminiAnalystModal: React.FC = () => {
 
     if (userQuery.toLowerCase().includes('aws') || userQuery.toLowerCase().includes('real')) {
       setCustomReply(
-        'Regarding your question about AWS: In this client-side demonstration, the deployment process is an interactive simulation demonstrating CloudFormation and Amazon Braket provisioning. Real AWS credentials are never exposed in browser code for security reasons. For live execution, the backend server connector (boto3) is dispatched when IAM credentials are provided.'
+        'This local analyst response is a rules-based template, not a Gemini API response. Use the Braket task console to check backend readiness; AWS execution is verified only by a returned task record and measurements.'
       );
     } else if (userQuery.toLowerCase().includes('pde') || userQuery.toLowerCase().includes('field')) {
       setCustomReply(
-        'The ten PDEs represent distinct mathematical models (Swift-Hohenberg for convection rolls, Sine-Gordon for solitons, Cahn-Hilliard for phase separation, Kuramoto-Sivashinsky for phase turbulence). They converge numerically under explicit finite differences, but they remain mathematical hypotheses until matched with physical laboratory data.'
+        'The ten equations are theoretical specifications represented by finite-difference model operators. Current tests do not establish convergence or physical validity, and several operators remain approximations.'
       );
     } else {
       setCustomReply(
-        `Gemini Scientific Analysis for "${userQuery}": Based on the IFT mathematical specification, we evaluate all claims against empirical baselines. In this system, observed results are strictly distinguished from theoretical hypotheses to ensure rigorous scientific integrity.`
+        `Local analyst template for "${userQuery}": This rules-based response is not a live Gemini analysis or an empirical result. Compare claims against recorded data and the stated model assumptions.`
       );
     }
   };
@@ -103,7 +103,7 @@ export const GeminiAnalystModal: React.FC = () => {
             </div>
             <div>
               <h3 className="font-mono text-base font-bold text-white flex items-center gap-2">
-                <span>Gemini Evidence-Aware Scientific Analyst</span>
+                <span>Scientific Analyst (Local Template)</span>
                 <span className="text-[10px] uppercase px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800 font-semibold">
                   Phase 10 Integrity Audit
                 </span>

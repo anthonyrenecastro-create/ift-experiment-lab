@@ -18,8 +18,8 @@ export const TEN_PDE_SPECIFICATIONS: PDEFieldDescriptor[] = [
     equationName: 'Soliton Transport & Topological Kinks',
     latexForm: '∂_t² φ₂ + γ ∂_t φ₂ = c² ∇² φ₂ - sin(φ₂) + ε C₂',
     physicalInterpretation: 'Models topological solitons, dislocation propagation, and phase slipping.',
-    numericalOperator: 'Semilinear wave operator with periodic sine potential',
-    assumptions: ['Relativistic invariant limit in low friction limit γ -> 0', 'Topological winding number conservation modulo boundary flux'],
+    numericalOperator: 'Browser model is a first-order scalar reduction; Python backend evolves the second-order equation with a velocity state',
+    assumptions: ['Browser model omits the independent velocity state', 'Python backend uses periodic boundaries and γ = 0.15', 'Topological winding conservation depends on boundary flux'],
     stabilityConstraint: 'CFL condition: c * dt / dx <= 1.0',
     energyConservedOrDissipated: 'Driven-Dissipative',
   },
@@ -29,8 +29,8 @@ export const TEN_PDE_SPECIFICATIONS: PDEFieldDescriptor[] = [
     equationName: 'Spatiotemporal Chaos & Vortex Cores',
     latexForm: '∂_t φ₃ = φ₃ + (1 + i c₁)∇² φ₃ - (1 - i c₃)|φ₃|² φ₃ + ε C₃',
     physicalInterpretation: 'Universal amplitude equation for Hopf bifurcations, spiral waves, and quantum phase turbulence.',
-    numericalOperator: 'Complex diffuse-reaction operator with phase dispersion',
-    assumptions: ['Slowly varying complex envelope around critical mode', 'Weak subcritical non-equilibrium drive'],
+    numericalOperator: 'Browser model projects onto a real scalar; Python backend evolves a complex-valued field',
+    assumptions: ['Slowly varying complex envelope around critical mode', 'Python backend uses c₁ = c₃ = 1 defaults', 'Weak subcritical non-equilibrium drive'],
     stabilityConstraint: 'dt <= dx^2 / (4 * max(1, |c1|))',
     energyConservedOrDissipated: 'Driven-Dissipative',
   },
@@ -203,7 +203,7 @@ export function evaluateFn(
     case 5: {
       // Logarithmic non-linearity: D ∇² φ + λ φ ln(φ² + δ)
       const lap = computeLaplacian1D(phi, dx);
-      const delta = 1e-5;
+      const delta = 1e-6;
       for (let i = 0; i < n; i++) {
         const val = phi[i];
         const logTerm = Math.log(val * val + delta);
@@ -264,7 +264,7 @@ export function evaluateFn(
       const biharm = computeLaplacian1D(lap, dx);
       const grad = computeGradient1D(phi, dx);
       for (let i = 0; i < n; i++) {
-        dPhi[i] = -lap[i] - 0.2 * biharm[i] - 0.5 * grad[i] * grad[i];
+        dPhi[i] = -lap[i] - biharm[i] - 0.5 * grad[i] * grad[i];
       }
       break;
     }

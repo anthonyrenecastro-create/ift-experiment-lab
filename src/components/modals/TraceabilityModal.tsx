@@ -91,13 +91,7 @@ export const TraceabilityModal: React.FC = () => {
                         <span className="text-white font-bold">{entry.fieldCode}</span>
                         <span className="text-cyan-400 font-semibold">{entry.sourceEquation}</span>
                       </div>
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                        entry.status === 'DISSIPATIVE_VERIFIED'
-                          ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                          : entry.status === 'CONDITIONAL_STABILITY'
-                          ? 'bg-amber-950 text-amber-300 border border-amber-800'
-                          : 'bg-cyan-950 text-cyan-300 border border-cyan-800'
-                      }`}>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
                         {entry.status}
                       </span>
                     </div>
@@ -124,8 +118,7 @@ export const TraceabilityModal: React.FC = () => {
           ) : (
             <div className="space-y-4">
               <div className="p-3 rounded-xl bg-purple-950/40 border border-purple-500/30 text-xs text-purple-200 leading-relaxed font-sans">
-                <strong>Hypothesis Registry (Draft-C Validation):</strong> Each hypothesis defines a measurable target, 
-                an explicit null hypothesis, and a conventional baseline before evaluation to prevent post-hoc rationalization.
+                <strong>Hypothesis Registry (Draft-C Proposals):</strong> Each hypothesis defines a target, null hypothesis, and proposed baseline. No empirical result is recorded unless a reproducible experiment is actually run.
               </div>
 
               <div className="space-y-3">
@@ -141,6 +134,8 @@ export const TraceabilityModal: React.FC = () => {
                       <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
                         hypo.status === 'SUPPORTED_IN_BOUNDED_REGIME'
                           ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                          : hypo.status === 'NOT_TESTED'
+                          ? 'bg-slate-800 text-slate-300 border border-slate-700'
                           : hypo.status === 'INCONCLUSIVE_NO_ADVANTAGE'
                           ? 'bg-amber-950 text-amber-300 border border-amber-800'
                           : 'bg-rose-950 text-rose-300 border border-rose-800'
@@ -164,7 +159,7 @@ export const TraceabilityModal: React.FC = () => {
                       </div>
                       <div>
                         <strong className="text-emerald-400 font-mono uppercase text-[10px]">Empirical Result: </strong>
-                        <span className="text-emerald-300">{hypo.empiricalResult} (p = {hypo.reproduciblePValue}, {hypo.confidenceInterval})</span>
+                        <span className="text-slate-300">{hypo.empiricalResult} {hypo.reproduciblePValue === null ? '' : `(p = ${hypo.reproduciblePValue}, ${hypo.confidenceInterval})`}</span>
                       </div>
                     </div>
                   </div>

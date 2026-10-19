@@ -13,44 +13,32 @@ export const NotebookModal: React.FC = () => {
       cells: [
         {
           cell_type: "markdown",
-          metadata: {},
+          metadata: { language: "markdown" },
           source: [
-            "# IFT-Quantum: Information Field Theory & Quantum Manifold Experiment\n",
-            "This notebook demonstrates the mapping from classical Lorenz chaos to a high-genus quantum manifold using Classiq and Qiskit.\n"
+            "# IFT ten-field numerical model\n",
+            "This notebook runs the proposed Draft-C model using the local Python backend. Numerical output does not validate the physical interpretation.\n"
           ]
         },
         {
           cell_type: "code",
-          execution_count: 1,
-          metadata: {},
+          execution_count: null,
+          metadata: { language: "python" },
           outputs: [],
           source: [
-            "import numpy as np\n",
-            "from classiq import Model, QuantumProgram, synthesize, execute\n",
-            "from src.dynamics.lorenz import simulate_lorenz_trajectory\n",
-            "from src.manifold.mesh import build_genus2_manifold\n",
-            "from src.topology.betti import compute_persistent_homology\n\n",
-            "# 1. Generate chaotic attractor state\n",
-            "trajectory = simulate_lorenz_trajectory(sigma=10.0, rho=28.0, beta=8/3, steps=1000)\n",
-            "print(f'Simulated {len(trajectory)} points along strange attractor.')\n"
-          ]
-        },
-        {
-          cell_type: "code",
-          execution_count: 2,
-          metadata: {},
-          outputs: [],
-          source: [
-            "# 2. Synthesize High-Genus Topological Qubit Hamiltonian\n",
-            "manifold = build_genus2_manifold(qubits=36, adaptive_reweaving=True)\n",
-            "betti_numbers = compute_persistent_homology(manifold.nodes)\n",
-            "print('Computed Betti Invariants:', betti_numbers)\n",
-            "assert betti_numbers['b1'] >= 2, 'Topological fault-tolerance cycle verified!'\n"
+            "from backend.scientific import run_ten_field_simulation\n\n",
+            "result = run_ten_field_simulation(\n",
+            "    grid_points=32, dx=0.2, final_time=0.01,\n",
+            "    coupling_mode='none', epsilon=0.0,\n",
+            ")\n",
+            "print('Provenance:', result['provenance'])\n",
+            "print('Solver:', result['solver'])\n",
+            "print('Physical interpretation validated:', result['physicalInterpretationValidated'])\n",
+            "print('Field L2 norms:', result['fieldL2Norms'])\n"
           ]
         }
       ],
       metadata: {
-        language_info: { name: "python", version: "3.11.8" }
+        language_info: { name: "python" }
       },
       nbformat: 4,
       nbformat_minor: 5
@@ -68,7 +56,7 @@ export const NotebookModal: React.FC = () => {
   };
 
   const copyCode = () => {
-    navigator.clipboard.writeText(`from classiq import Model, synthesize\nfrom src.manifold.mesh import build_genus2_manifold\n\nmanifold = build_genus2_manifold(qubits=36, adaptive_reweaving=True)\nprint(manifold.betti_numbers)`);
+    navigator.clipboard.writeText(`from backend.scientific import run_ten_field_simulation\n\nresult = run_ten_field_simulation(grid_points=32, dx=0.2, final_time=0.01)\nprint(result['provenance'])\nprint(result['fieldL2Norms'])`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -88,7 +76,7 @@ export const NotebookModal: React.FC = () => {
                 IFT_Quantum_Manifold_Prototype.ipynb
               </h3>
               <p className="text-xs text-slate-400">
-                Interactive Jupyter Notebook • Python 3.11 Kernel • Classiq v0.42
+                Local Python model • Dependencies in backend/requirements.txt
               </p>
             </div>
           </div>
@@ -123,8 +111,7 @@ export const NotebookModal: React.FC = () => {
               # Information Field Theory (IFT) to High-Genus Quantum Circuit
             </h4>
             <p className="text-slate-300 font-sans leading-relaxed text-xs">
-              This experiment demonstrates how classical chaotic systems (Lorenz attractor) are translated into high-genus Riemannian manifolds ($\Sigma_g$, $g=2$). 
-              By encoding logical qubits in non-contractible homology cycles, the quantum state is naturally protected against local environmental thermal dephasing.
+              The notebook runs a periodic one-dimensional numerical model of the proposed ten-field system. It does not map Lorenz dynamics into a quantum state or demonstrate topological protection.
             </p>
           </div>
 
@@ -143,46 +130,34 @@ export const NotebookModal: React.FC = () => {
               </button>
             </div>
             <pre className="text-slate-200 overflow-x-auto leading-relaxed text-[11px]">
-{`import numpy as np
-from classiq import Model, QuantumProgram, synthesize, execute
-from src.dynamics.lorenz import simulate_lorenz_trajectory
-from src.manifold.mesh import build_genus2_manifold
-from src.topology.betti import compute_persistent_homology
+{`from backend.scientific import run_ten_field_simulation
 
-# Step 1: Classical strange attractor trajectory
-params = {"sigma": 10.0, "rho": 28.0, "beta": 8/3}
-trajectory = simulate_lorenz_trajectory(**params, dt=0.01, steps=2000)
-print(f"Generated {len(trajectory)} phase space coordinates.")
-
-# Step 2: Information Field Theory Riemannian Metric Mapping
-manifold = build_genus2_manifold(
-    qubit_count=36,
-    adaptive_reweaving=True,
-    noise_threshold=0.008
+result = run_ten_field_simulation(
+  grid_points=32,
+  dx=0.2,
+  final_time=0.01,
+  coupling_mode="none",
+  epsilon=0.0,
 )
-print(f"Manifold synthesized: Genus g={manifold.genus}, Euler char={manifold.euler_characteristic}")
 
-# Step 3: Topological Invariant Verification
-homology = compute_persistent_homology(manifold.points)
-print(f"Betti numbers: beta_0={homology.b0}, beta_1={homology.b1}, beta_2={homology.b2}")
-print("Topological qubits are protected against local environmental noise.")`}
+print("Provenance:", result["provenance"])
+print("Solver:", result["solver"])
+print("Physical interpretation validated:", result["physicalInterpretationValidated"])
+print("Field L2 norms:", result["fieldL2Norms"])`}
             </pre>
           </div>
 
           {/* Cell 3: Output */}
           <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-slate-300 font-mono text-xs">
             <span className="text-slate-400 block mb-1">Output [1]:</span>
-            <div className="text-emerald-400">Generated 2000 phase space coordinates.</div>
-            <div className="text-cyan-400">Manifold synthesized: Genus g=2, Euler char=-2</div>
-            <div className="text-purple-300">Betti numbers: beta_0=1, beta_1=4, beta_2=2</div>
-            <div className="text-emerald-300 font-bold mt-1">✓ Topological fault-tolerance cycle verified. Error suppression: 3.37x.</div>
+            <div className="text-amber-300">Not executed in this preview. Run the code in a configured Python environment to generate numerical output.</div>
           </div>
 
         </div>
 
         {/* Footer */}
         <div className="px-6 py-3 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between text-xs text-slate-400">
-          <span>Target repo: ift-quantum-circuit-experiment-main</span>
+          <span>Notebook preview: theoretical model, numerical output not precomputed</span>
           <button
             onClick={() => setActiveModal('none')}
             className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-mono"

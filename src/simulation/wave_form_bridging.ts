@@ -176,25 +176,12 @@ export function computeWFBMetrics(
   }
   const spectralCoherence = Math.abs(dotProd) / (Math.sqrt(norm1 * norm3) + 1e-6);
 
-  // 4. Energy transfer flux ~ epsilon * variance of coupling terms
-  const energyTransferFlux = parseFloat((epsilon * (0.15 + 0.35 * crossSync)).toFixed(4));
-
-  // Determine whether IFT sinusoidal tensor actually outperforms matched linear baseline
-  const isAdvantageous =
-    mode === 'ift_sinusoidal'
-      ? crossSync > 0.45 && spectralCoherence > 0.4
-      : mode === 'adaptive_tensor'
-      ? crossSync > 0.55
-      : false;
-
   return {
     couplingMode: mode,
     couplingStrengthEpsilon: epsilon,
     crossSynchronization: parseFloat(crossSync.toFixed(3)),
     frequencyLockingIndex: parseFloat(frequencyLocking.toFixed(3)),
     spectralCoherence: parseFloat(spectralCoherence.toFixed(3)),
-    energyTransferFlux,
     computationalOverheadMs: parseFloat(computeTimeMs.toFixed(2)),
-    isAdvantageousOverLinear: isAdvantageous,
   };
 }

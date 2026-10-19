@@ -7,7 +7,7 @@ export const GENUS_SPECIFICATIONS: Record<GenusChoice, {
   betti0: number;
   betti1: number;
   betti2: number;
-  spectralGap: number;
+  spectralGap: null;
   description: string;
 }> = {
   0: {
@@ -17,8 +17,8 @@ export const GENUS_SPECIFICATIONS: Record<GenusChoice, {
     betti0: 1,
     betti1: 0,
     betti2: 1,
-    spectralGap: 1.45,
-    description: 'Simply connected surface with no non-contractible 1-cycles. Zero topological protection against local noise.',
+    spectralGap: null,
+    description: 'Simply connected model surface with no non-contractible 1-cycles; no physical noise protection is evaluated.',
   },
   1: {
     name: 'Genus 1 (Standard Torus T²)',
@@ -27,8 +27,8 @@ export const GENUS_SPECIFICATIONS: Record<GenusChoice, {
     betti0: 1,
     betti1: 2,
     betti2: 1,
-    spectralGap: 0.88,
-    description: 'Flat torus supporting two independent homology cycles (meridian & longitude), equivalent to standard Toric Code.',
+    spectralGap: null,
+    description: 'A closed orientable torus has two independent first-homology cycles.',
   },
   2: {
     name: 'Genus 2 (Double-Torus Σ₂)',
@@ -37,8 +37,8 @@ export const GENUS_SPECIFICATIONS: Record<GenusChoice, {
     betti0: 1,
     betti1: 4,
     betti2: 1,
-    spectralGap: 0.62,
-    description: 'Hyperbolic surface with 4 non-contractible 1-cycles. Shields two logical qubits with non-local Wilson loops.',
+    spectralGap: null,
+    description: 'A closed orientable genus-2 surface has four independent first-homology cycles.',
   },
   5: {
     name: 'Genus 5 (Pentatorus Σ₅)',
@@ -47,8 +47,8 @@ export const GENUS_SPECIFICATIONS: Record<GenusChoice, {
     betti0: 1,
     betti1: 10,
     betti2: 1,
-    spectralGap: 0.38,
-    description: 'High-genus multi-handle surface supporting 5 logical qubits (b₁ = 10) with multi-partition error syndrome distribution.',
+    spectralGap: null,
+    description: 'A closed orientable genus-5 surface has ten independent first-homology cycles.',
   },
   12: {
     name: 'Genus 12 (Dodecahedral Surface Σ₁₂)',
@@ -57,7 +57,7 @@ export const GENUS_SPECIFICATIONS: Record<GenusChoice, {
     betti0: 1,
     betti1: 24,
     betti2: 1,
-    spectralGap: 0.18,
+    spectralGap: null,
     description: 'Closed orientable genus-12 surface: χ = 2 - 2(12) = -22, b₁ = 24. Do not confuse χ = -22 with the first Betti number b₁ = 24!',
   },
 };
@@ -201,9 +201,6 @@ export function generateGenusMesh(genus: GenusChoice, nodeCount = 36): GenusGeom
   }
 
   // Calculate curvature and defect density
-  const curvatureMean = genus === 0 ? 1.0 : genus === 1 ? 0.0 : -(genus * 0.18);
-  const defectDensity = Math.max(0.01, 0.12 - (genus * 0.008));
-
   return {
     genus,
     name: spec.name,
@@ -214,7 +211,7 @@ export function generateGenusMesh(genus: GenusChoice, nodeCount = 36): GenusGeom
     laplacianSpectralGap: spec.spectralGap,
     nodes,
     edges,
-    curvatureMean: parseFloat(curvatureMean.toFixed(3)),
-    defectDensity: parseFloat(defectDensity.toFixed(3)),
+    curvatureMean: null,
+    defectDensity: null,
   };
 }

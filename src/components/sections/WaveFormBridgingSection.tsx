@@ -4,8 +4,6 @@ import { WFBCouplingMode } from '../../types/ift.ts';
 import {
   Share2,
   Sliders,
-  CheckCircle2,
-  AlertTriangle,
   Zap,
   Activity,
   Layers,
@@ -36,7 +34,7 @@ export const WaveFormBridgingSection: React.FC = () => {
     {
       mode: 'random_matched',
       label: 'Random Matched',
-      desc: 'Normalized pseudorandom Gaussian tensor with matched Frobenius norm.',
+      desc: 'Deterministic hash-based tensor weights; not a sampled Gaussian ensemble.',
     },
     {
       mode: 'frequency_resonant',
@@ -51,7 +49,7 @@ export const WaveFormBridgingSection: React.FC = () => {
     {
       mode: 'adaptive_tensor',
       label: 'Adaptive Metric Tensor',
-      desc: 'Geodesic metric tensor responding dynamically to spatial gradient energy.',
+      desc: 'Fixed spatial weighting kernel; it does not adapt to computed field gradients.',
     },
   ];
 
@@ -70,8 +68,7 @@ export const WaveFormBridgingSection: React.FC = () => {
               Rank-3 Tensor <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-300 to-cyan-400">Wave Form Bridging</span>
             </h2>
             <p className="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl">
-              Controlled experimental testing of the proposed resonant interaction tensor T<sub>nmp</sub>(x, &omega;). 
-              Determines whether harmonic sinusoidal coupling actually yields synchronization advantages over conventional linear or random baselines.
+              Numerical exploration of the proposed interaction tensor T<sub>nmp</sub>(x, &omega;). The displayed diagnostics are calculated from the current model state; they are not experimental measurements or a statistical comparison against a baseline.
             </p>
           </div>
 
@@ -158,12 +155,12 @@ export const WaveFormBridgingSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Real-Time Measured Observables */}
+          {/* Right: Model diagnostics */}
           <div className="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
               <h3 className="font-mono text-sm font-bold text-white flex items-center gap-2">
                 <Activity className="w-4 h-4 text-cyan-400" />
-                <span>Empirical Coupling Observables</span>
+                <span>Model-Derived Diagnostics</span>
               </h3>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
                 {wfbCouplingMode}
@@ -173,53 +170,37 @@ export const WaveFormBridgingSection: React.FC = () => {
             {/* 4 Metric Cards */}
             <div className="grid grid-cols-2 gap-3 mb-4 font-mono text-xs">
               <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
-                <span className="text-[10px] text-slate-500 uppercase block">Cross-Field Sync (R_sync)</span>
+                <span className="text-[10px] text-slate-500 uppercase block">Snapshot phase proxy</span>
                 <span className="text-lg font-bold text-cyan-400">{wfbMetrics.crossSynchronization}</span>
                 <span className="text-[10px] text-slate-500 block mt-0.5">Kuramoto order parameter</span>
               </div>
               <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
-                <span className="text-[10px] text-slate-500 uppercase block">Frequency Locking Index</span>
+                <span className="text-[10px] text-slate-500 uppercase block">Zero-crossing proxy</span>
                 <span className="text-lg font-bold text-purple-400">{wfbMetrics.frequencyLockingIndex}</span>
                 <span className="text-[10px] text-slate-500 block mt-0.5">Zero-crossing variance</span>
               </div>
               <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
-                <span className="text-[10px] text-slate-500 uppercase block">Spectral Coherence (γ₁₃²)</span>
+                <span className="text-[10px] text-slate-500 uppercase block">Normalized field overlap</span>
                 <span className="text-lg font-bold text-emerald-400">{wfbMetrics.spectralCoherence}</span>
                 <span className="text-[10px] text-slate-500 block mt-0.5">Swift-Hohenberg ↔ CGL</span>
               </div>
               <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800">
-                <span className="text-[10px] text-slate-500 uppercase block">Energy Transfer Flux</span>
-                <span className="text-lg font-bold text-amber-400">{wfbMetrics.energyTransferFlux} J/s</span>
-                <span className="text-[10px] text-slate-500 block mt-0.5">Cross-modal power flux</span>
+                <span className="text-[10px] text-slate-500 uppercase block">Compute time</span>
+                <span className="text-lg font-bold text-amber-400">{wfbMetrics.computationalOverheadMs} ms</span>
+                <span className="text-[10px] text-slate-500 block mt-0.5">Browser step timing</span>
               </div>
             </div>
 
-            {/* Controlled Hypothesis Verdict Banner */}
-            <div className={`p-4 rounded-xl border font-sans text-xs flex items-start gap-3 ${
-              wfbMetrics.isAdvantageousOverLinear
-                ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200'
-                : 'bg-slate-950 border-slate-800 text-slate-300'
-            }`}>
-              {wfbMetrics.isAdvantageousOverLinear ? (
-                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-              ) : (
-                <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-              )}
+            <div className="p-4 rounded-xl border bg-slate-950 border-slate-800 text-slate-300 font-sans text-xs">
               <div>
                 <span className="font-mono font-bold block mb-1 text-[11px] uppercase tracking-wider">
-                  Hypothesis H1 Empirical Verdict:
+                  H1 status: not tested
                 </span>
                 <p className="leading-relaxed">
-                  {wfbCouplingMode === 'ift_sinusoidal'
-                    ? 'IFT Sinusoidal Tensor demonstrates measurable synchronization improvement (R_sync = 0.528 vs 0.384 linear baseline) when the triad frequency matches, but gains vanish under non-resonant detuning.'
-                    : wfbCouplingMode === 'uniform_linear'
-                    ? 'Linear coupling yields uniform energy diffusion without phase selectivity, generating higher cross-field noise.'
-                    : wfbCouplingMode === 'none'
-                    ? 'In the uncoupled baseline (ε = 0), all 10 fields evolve autonomously with zero cross-frequency entrainment.'
-                    : 'Coupling tensor actively modulates cross-field phase locking according to the selected weighting kernel.'}
+                  A single simulated state and descriptive proxies do not establish synchronization advantage. No matched-control runs, uncertainty estimate, or physical interpretation are available here.
                 </p>
                 <span className="font-mono text-[10px] text-slate-500 block mt-1">
-                  Compute cost: {wfbMetrics.computationalOverheadMs} ms/step
+                  Compute time: {wfbMetrics.computationalOverheadMs} ms/step
                 </span>
               </div>
             </div>

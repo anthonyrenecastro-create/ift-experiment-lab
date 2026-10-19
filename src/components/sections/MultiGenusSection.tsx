@@ -37,8 +37,7 @@ export const MultiGenusSection: React.FC = () => {
               Topological Manifold <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">Research Laboratory</span>
             </h2>
             <p className="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl">
-              Investigate how high-genus topology (&Sigma;<sub>g</sub>) alters graph Laplacian spectra, Betti homology ranks, 
-              and defect suppression. Rigorously distinguishes Euler characteristic &chi; = 2 - 2g from the first Betti number b<sub>1</sub> = 2g.
+              Explore generated model geometry and analytic surface invariants. The explorer distinguishes Euler characteristic &chi; = 2 - 2g from first Betti number b<sub>1</sub> = 2g; it does not compute graph spectra or physical defect suppression.
             </p>
           </div>
 
@@ -125,7 +124,7 @@ export const MultiGenusSection: React.FC = () => {
                 <div>
                   <span className="font-bold block mb-1">Rigor Check (Euler Char vs Betti Number):</span>
                   For Genus 12, the Euler characteristic is <strong>χ = 2 - 2(12) = -22</strong>, while the first Betti number is <strong>b₁ = 2(12) = 24</strong>. 
-                  Our mathematical engine rigorously distinguishes the topological invariant 22 from the 24 independent homology cycles.
+                  These analytic formulas distinguish χ = -22 from b₁ = 24; neither value is a measured hardware property.
                 </div>
               </div>
             )}
@@ -134,15 +133,15 @@ export const MultiGenusSection: React.FC = () => {
             <div className="space-y-2.5 font-mono text-xs">
               <div className="flex justify-between p-2.5 rounded-lg bg-slate-950/70 border border-slate-800/80">
                 <span className="text-slate-400">Laplacian Spectral Gap (λ₂):</span>
-                <span className="text-white font-semibold">{currentGenusData.laplacianSpectralGap}</span>
+                <span className="text-white font-semibold">{currentGenusData.laplacianSpectralGap ?? 'Not computed'}</span>
               </div>
               <div className="flex justify-between p-2.5 rounded-lg bg-slate-950/70 border border-slate-800/80">
                 <span className="text-slate-400">Mean Gaussian Curvature (K):</span>
-                <span className="text-cyan-400 font-semibold">{currentGenusData.curvatureMean}</span>
+                <span className="text-cyan-400 font-semibold">{currentGenusData.curvatureMean ?? 'Not computed'}</span>
               </div>
               <div className="flex justify-between p-2.5 rounded-lg bg-slate-950/70 border border-slate-800/80">
                 <span className="text-slate-400">Estimated Defect Density:</span>
-                <span className="text-emerald-400 font-semibold">{currentGenusData.defectDensity} defects/area</span>
+                <span className="text-emerald-400 font-semibold">{currentGenusData.defectDensity ?? 'Not computed'}</span>
               </div>
             </div>
           </div>
@@ -155,7 +154,7 @@ export const MultiGenusSection: React.FC = () => {
                 <span>Manifold Graph Discretization</span>
               </h3>
               <span className="text-[10px] text-slate-400">
-                {currentGenusData.nodes.length} Vertices • {currentGenusData.edges.length} Couplers
+                {currentGenusData.nodes.length} Generated vertices • {currentGenusData.edges.length} Generated edges
               </span>
             </div>
 
@@ -201,11 +200,9 @@ export const MultiGenusSection: React.FC = () => {
             {/* Graph Properties Breakdown */}
             <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 text-slate-400 font-sans text-xs leading-relaxed">
               <span className="text-emerald-400 font-mono font-bold block mb-1">
-                Topological Protection Mechanism:
+                Topological Model Interpretation:
               </span>
-              In high-genus surfaces (g &ge; 2), logical quantum states are stored in global homology cycles. 
-              Local environmental noise cannot alter the non-local Wilson loop without cutting across the entire handle, 
-              providing intrinsic fault tolerance against local phase flips.
+              Closed orientable surfaces have nontrivial homology when g &gt; 0. This geometric fact does not itself encode quantum states or establish fault tolerance against physical noise.
             </div>
           </div>
 

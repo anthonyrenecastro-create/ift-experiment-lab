@@ -40,6 +40,7 @@ import {
   GENUS_SPECIFICATIONS,
 } from './manifold_genera.ts';
 import { PDE_TRACEABILITY_LEDGER, HYPOTHESIS_REGISTRY } from './traceability_ledger.ts';
+import { validateBraketTask, toExecutionState } from '../services/braket.ts';
 
 // ----------------------------------------------------
 // 1. Classical Lorenz Attractor Tests
@@ -209,6 +210,8 @@ test('Hypothesis registry defines formal hypotheses H1 through H5 with null hypo
   HYPOTHESIS_REGISTRY.forEach(h => {
     assert.ok(h.nullHypothesis.length > 10, `Null hypothesis defined for ${h.id}`);
     assert.ok(h.measurableTarget.length > 5, `Measurable target defined for ${h.id}`);
+    assert.equal(h.status, 'NOT_TESTED');
+    assert.equal(h.reproduciblePValue, null);
   });
 });
 
@@ -222,7 +225,7 @@ test('Quantum manifold mesh generates nodes, couplers, and topological voids', (
   assert.equal(voids.length, 3, 'Contains alpha, beta, gamma voids');
 });
 
-test('Topological surgery isolates high-noise edges and stitches stabilizers', () => {
+test('Graph demonstration marks selected edges without changing edge count', () => {
   const { edges } = generateQuantumManifold(false, 36);
   const { modifiedEdges, cutCount, stitchedCount } = executeTopologicalSurgery(edges, 0.01);
   assert.ok(cutCount > 0, 'Cut degraded high-error couplers');
@@ -230,11 +233,30 @@ test('Topological surgery isolates high-noise edges and stitches stabilizers', (
   assert.equal(modifiedEdges.length, edges.length);
 });
 
-test('Quantum benchmark series proves superiority of IFT-Classiq adaptive pathway', () => {
+test('Benchmark demonstration is synthetic and does not require a predetermined advantage', () => {
   const series = generatePairedBenchmarkSeries(25);
   assert.equal(series.length, 25);
-  const last = series[series.length - 1];
-  assert.ok(last.optimizedFidelity > last.hardwareFidelity);
-  const gain = calculateOptimizationGain(series);
-  assert.ok(gain.averageFidelityGain > 1.5);
+  assert.ok(series.every(metric => metric.provenance === 'SYNTHETIC_DEMONSTRATION'));
+  assert.deepEqual(generatePairedBenchmarkSeries(25), series);
+  const difference = calculateOptimizationGain(series);
+  assert.ok(Number.isFinite(difference.meanFidelityDifference));
+  assert.ok(Number.isFinite(difference.meanEntropyDifference));
+});
+
+test('AWS completion state requires a valid backend task and retrieved measurements', () => {
+  const completedTask = {
+    taskArn: 'arn:aws:braket:us-east-1:000000000000:quantum-task/mock',
+    region: 'us-east-1',
+    deviceArn: 'arn:aws:braket:us-east-1::device/quantum-simulator/amazon/sv1',
+    executionStatus: 'COMPLETED',
+    submittedAt: '2026-01-01T00:00:00Z',
+    completedAt: '2026-01-01T00:00:01Z',
+    shots: 10,
+    s3OutputLocation: 's3://output/task',
+    measurementResults: { measurements: [[0]], measurementCounts: null, measurementProbabilities: null },
+    executionError: null,
+  };
+  assert.equal(toExecutionState(validateBraketTask(completedTask).executionStatus), 'COMPLETED');
+  assert.throws(() => validateBraketTask({ ...completedTask, measurementResults: null }), /measurements are unavailable/);
+  assert.throws(() => validateBraketTask({ ...completedTask, measurementResults: { measurements: null, measurementCounts: null, measurementProbabilities: null } }), /measurement data is missing/);
 });

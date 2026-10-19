@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useExperiment } from '../../context/ExperimentContext.tsx';
 import { TEN_PDE_SPECIFICATIONS, computeL2Norm } from '../../simulation/ten_pdes.ts';
+import { runTenPdeBackend, type TenPdeRunResult } from '../../services/scientific.ts';
 import {
   Activity,
   Play,
@@ -32,6 +33,28 @@ export const TenPdeEngineSection: React.FC = () => {
   const currentSpec = TEN_PDE_SPECIFICATIONS[selectedPDEField - 1];
   const currentFieldArray = pdeFields[selectedPDEField - 1] || new Float64Array(64);
   const l2Norm = computeL2Norm(currentFieldArray, 0.2);
+  const [backendResult, setBackendResult] = useState<TenPdeRunResult | null>(null);
+  const [backendError, setBackendError] = useState('');
+  const [backendBusy, setBackendBusy] = useState(false);
+
+  const runPythonSolver = async () => {
+    setBackendBusy(true);
+    setBackendError('');
+    try {
+      const result = await runTenPdeBackend({
+        grid_points: 32,
+        dx: 0.2,
+        final_time: 0.01,
+        coupling_mode: wfbCouplingMode,
+        epsilon: wfbEpsilon,
+      });
+      setBackendResult(result);
+    } catch (error) {
+      setBackendError(error instanceof Error ? error.message : 'Python backend run failed.');
+    } finally {
+      setBackendBusy(false);
+    }
+  };
 
   // SVG Waveform rendering
   const width = 640;
@@ -66,12 +89,19 @@ export const TenPdeEngineSection: React.FC = () => {
               The Ten-Field <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-purple-400">Classical PDE Engine</span>
             </h2>
             <p className="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl">
-              Independently defined nonlinear differential operators &part;<sub>t</sub> &phi;<sub>n</sub> = F<sub>n</sub>[&phi;<sub>n</sub>] + &epsilon; C<sub>n</sub>. 
-              Solves pattern formation, solitons, Ginzburg-Landau phase chaos, and interface dynamics without quantum dependencies.
+              The browser view is an illustrative explicit-Euler model. Run the independent Python backend for adaptive integration; neither result validates physical interpretation.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => void runPythonSolver()}
+              disabled={backendBusy}
+              className="px-3.5 py-2 rounded-xl bg-cyan-950 hover:bg-cyan-900 disabled:opacity-50 border border-cyan-800 text-cyan-200 font-mono text-xs flex items-center gap-2 transition"
+            >
+              <Play className="w-4 h-4" />
+              <span>{backendBusy ? 'Running Python...' : 'Run Python solver'}</span>
+            </button>
             <button
               onClick={() => setActiveModal('traceability')}
               className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono text-xs flex items-center gap-2 transition"
@@ -205,8 +235,20 @@ export const TenPdeEngineSection: React.FC = () => {
               </div>
               <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
                 <span className="text-[10px] text-slate-500 uppercase block">Stability Check</span>
-                <span className="text-emerald-400 font-semibold">CFL Bounded ✓</span>
+                <span className="text-amber-300 font-semibold">Not stability-validated</span>
               </div>
+            </div>
+            <div className="mt-4 p-3 bg-slate-950 rounded-xl border border-slate-800 text-xs font-mono text-slate-300">
+              <div className="flex items-center justify-between gap-3">
+                <span>Independent Python solver</span>
+                <span className="text-cyan-300">{backendResult ? `${backendResult.solver} • ${backendResult.acceptedSteps} accepted steps` : 'Not run'}</span>
+              </div>
+              {backendError && <p className="mt-2 text-rose-300">{backendError}</p>}
+              {backendResult && (
+                <p className="mt-2 text-slate-400">
+                  Periodic grid N={backendResult.gridPoints}, dx={backendResult.dx}, t={backendResult.time}; rtol={backendResult.relativeTolerance}, atol={backendResult.absoluteTolerance}. Physical interpretation: not validated. L₂ norms: {backendResult.fieldL2Norms.map(value => value.toFixed(3)).join(', ')}
+                </p>
+              )}
             </div>
           </div>
 
@@ -219,7 +261,7 @@ export const TenPdeEngineSection: React.FC = () => {
                   Mathematical Operator
                 </span>
                 <span className="text-[10px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">
-                  Exact Draft-C Form
+                  Proposed Draft-C Form
                 </span>
               </div>
 
@@ -249,7 +291,7 @@ export const TenPdeEngineSection: React.FC = () => {
 
                 <div>
                   <span className="font-mono text-[11px] text-amber-400 font-semibold block uppercase">
-                    Stability Limitations:
+                    Proposed Stability Condition:
                   </span>
                   <p className="mt-0.5 text-slate-400 font-mono text-[11px]">
                     {currentSpec.stabilityConstraint}

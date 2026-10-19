@@ -106,8 +106,8 @@ export function generateQuantumManifold(
       name: 'Left Handle Cavity (α-Cycle)',
       center: [-10, 0, 0],
       radius: 4.8,
-      betti: { b0: 1, b1: 2, b2: 1 },
-      persistence: { birth: 0.12, death: 4.85, lifetime: 4.73, confidence: 0.98 },
+      betti: { b0: null, b1: null, b2: null },
+      persistence: { birth: null, death: null, lifetime: null, confidence: null },
       description: 'Primary non-contractible 1-cycle around genus handle 1. Encodes logical qubit QL_0 with invariant phase flux.',
       genusContribution: 1,
     },
@@ -116,8 +116,8 @@ export function generateQuantumManifold(
       name: 'Right Handle Cavity (β-Cycle)',
       center: [10, 0, 0],
       radius: 4.8,
-      betti: { b0: 1, b1: 2, b2: 1 },
-      persistence: { birth: 0.14, death: 4.92, lifetime: 4.78, confidence: 0.97 },
+      betti: { b0: null, b1: null, b2: null },
+      persistence: { birth: null, death: null, lifetime: null, confidence: null },
       description: 'Secondary non-contractible 1-cycle around genus handle 2. Encodes logical qubit QL_1 shielded from local spin bath.',
       genusContribution: 1,
     },
@@ -126,8 +126,8 @@ export function generateQuantumManifold(
       name: 'Inter-Genus Neck Tunnel (γ-Neck)',
       center: [0, 0, 0],
       radius: 3.2,
-      betti: { b0: 1, b1: 4, b2: 2 },
-      persistence: { birth: 0.35, death: 3.88, lifetime: 3.53, confidence: 0.94 },
+      betti: { b0: null, b1: null, b2: null },
+      persistence: { birth: null, death: null, lifetime: null, confidence: null },
       description: 'Homological pinch zone bridging dual handles. Manages entanglement swapping between logical topological registers.',
       genusContribution: 2,
     },
@@ -137,9 +137,8 @@ export function generateQuantumManifold(
 }
 
 /**
- * Execute topological surgery on a quantum manifold:
- * Cuts degraded high-error links, isolates noise entropy,
- * and stitches new geodesic stabilizer bonds.
+ * Demonstration-only graph edit: marks thresholded links and changes selected
+ * graph weights. This is not quantum-code surgery or a physical noise model.
  */
 export function executeTopologicalSurgery(
   edges: ManifoldEdge[],
@@ -153,7 +152,7 @@ export function executeTopologicalSurgery(
   let stitchedCount = 0;
 
   const modifiedEdges = edges.map((edge) => {
-    // High-error non-bridge couplers are excised to isolate noise
+    // Mark selected non-bridge graph edges without interpreting their weights as hardware errors.
     if (edge.errorProbability >= noiseThreshold && !edge.id.includes('bridge') && !edge.isStitched) {
       cutCount++;
       return {
@@ -163,7 +162,7 @@ export function executeTopologicalSurgery(
       };
     }
 
-    // Bridge stabilizers and perimeter boundary loops are re-stitched with topological protection
+    // Mark selected graph edges as stitched; no stabilizer or noise suppression is computed.
     if (edge.id.includes('bridge') || edge.couplingStrength < 0.8 || edge.isCut) {
       stitchedCount++;
       return {
@@ -171,7 +170,6 @@ export function executeTopologicalSurgery(
         isCut: false,
         isStitched: true,
         couplingStrength: 0.992,
-        errorProbability: 0.0006, // suppressed by topological invariant
       };
     }
 

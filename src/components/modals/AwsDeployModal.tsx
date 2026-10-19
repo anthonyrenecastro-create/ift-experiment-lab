@@ -1,5 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useExperiment } from '../../context/ExperimentContext.tsx';
+import {
+  cancelBraketTask,
+  getBraketCapabilities,
+  getBraketTask,
+  runLocalQuantumSimulation,
+  submitBraketTask,
+  toExecutionState,
+  type BraketCapabilities,
+  type BraketTaskRecord,
+  type ExecutionState,
+} from '../../services/braket.ts';
 import {
   X,
   Cloud,
@@ -9,54 +20,119 @@ import {
   Server,
   Play,
   Layers,
-  Sparkles,
-  ExternalLink,
+  AlertTriangle,
 } from 'lucide-react';
 
 export const AwsDeployModal: React.FC = () => {
   const { activeModal, setActiveModal } = useExperiment();
-  const [deployStep, setDeployStep] = useState<number>(0);
-  const [isDeploying, setIsDeploying] = useState<boolean>(false);
-  const [logs, setLogs] = useState<string[]>([]);
+  const [executionState, setExecutionState] = useState<ExecutionState>('NOT_CONFIGURED');
+  const [capabilities, setCapabilities] = useState<BraketCapabilities | null>(null);
+  const [task, setTask] = useState<BraketTaskRecord | null>(null);
+  const [localResult, setLocalResult] = useState<{ device: string; shots: number; measurementCounts: Record<string, number> } | null>(null);
+  const [shots, setShots] = useState(100);
+  const [notice, setNotice] = useState('');
 
-  if (activeModal !== 'awsDeploy') return null;
+  const isModalOpen = activeModal === 'awsDeploy';
 
-  const startDeployment = () => {
-    setIsDeploying(true);
-    setDeployStep(1);
-    setLogs([
-      '[INIT] Generating CloudFormation template for IFT-Quantum Lab environment...',
-    ]);
+  useEffect(() => {
+    if (!isModalOpen || task) return;
+    let cancelled = false;
+    setExecutionState('AUTHENTICATING');
+    setNotice('Checking backend authentication and configured Braket device...');
+    getBraketCapabilities()
+      .then(result => {
+        if (cancelled) return;
+        setCapabilities(result);
+        setExecutionState(result.state);
+        setNotice(result.reason ?? 'Backend responded. No task has been submitted.');
+      })
+      .catch(error => {
+        if (cancelled) return;
+        setCapabilities({ state: 'NOT_CONFIGURED' });
+        setExecutionState('NOT_CONFIGURED');
+        setNotice(error instanceof Error ? error.message : 'Braket backend is unavailable.');
+      });
+    return () => { cancelled = true; };
+  }, [isModalOpen, task]);
 
-    setTimeout(() => {
-      setDeployStep(2);
-      setLogs(prev => [
-        ...prev,
-        '[IAM] Creating execution role arn:aws:iam::126313066760:role/IFTQuantumBraketExecutionRole with Least-Privilege Quantum policy...',
-        '[S3] Provisioning bucket s3://ift-quantum-manifold-artifacts-us-east-1 for persistent homology models...',
-      ]);
-    }, 1200);
+  useEffect(() => {
+    if (!isModalOpen || !task || !['SUBMITTED', 'RUNNING'].includes(executionState)) return;
+    const poll = window.setInterval(() => {
+      getBraketTask(task.taskArn)
+        .then(record => {
+          setTask(record);
+          setExecutionState(toExecutionState(record.executionStatus));
+          setNotice(record.executionStatus === 'COMPLETED'
+            ? 'AWS returned the task record and measurement results.'
+            : `AWS task status: ${record.executionStatus}`);
+        })
+        .catch(error => {
+          setNotice(error instanceof Error ? error.message : 'Could not refresh the AWS task record.');
+        });
+    }, 5000);
+    return () => window.clearInterval(poll);
+  }, [isModalOpen, task, executionState]);
 
-    setTimeout(() => {
-      setDeployStep(3);
-      setLogs(prev => [
-        ...prev,
-        '[BRAKET] Provisioning Amazon Braket Quantum Simulator (SV1) & Rigetti Aspen-M3 QPU allocation...',
-        '[IFT-SYNTHESIS] Deploying Classiq algorithmic transpiler v0.42 container on AWS ECS Fargate...',
-      ]);
-    }, 2400);
-
-    setTimeout(() => {
-      setDeployStep(4);
-      setLogs(prev => [
-        ...prev,
-        '[LAMBDA] Initializing EventBridge trigger for automated topological surgery telemetry...',
-        '[VERIFIED] High-genus manifold topology verified: Genus g=2, Euler char=-2. Quantum qubits protected against environmental noise.',
-        '[SUCCESS] AWS Quantum Stack deployed successfully! CloudWatch telemetry dashboard active.',
-      ]);
-      setIsDeploying(false);
-    }, 3800);
+  const submitTask = async () => {
+    setExecutionState('AUTHENTICATING');
+    setNotice('Verifying backend credentials and submitting a Braket task...');
+    try {
+      const record = await submitBraketTask(shots);
+      setTask(record);
+      setExecutionState(toExecutionState(record.executionStatus));
+      setNotice(`Braket accepted task ${record.taskArn}`);
+    } catch (error) {
+      setExecutionState('NOT_CONFIGURED');
+      setNotice(error instanceof Error ? error.message : 'Braket task submission failed.');
+    }
   };
+
+  const cancelTask = async () => {
+    if (!task) return;
+    setNotice('Requesting cancellation from Amazon Braket...');
+    try {
+      const record = await cancelBraketTask(task.taskArn);
+      setTask(record);
+      setExecutionState(toExecutionState(record.executionStatus));
+      setNotice(`AWS task status: ${record.executionStatus}`);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Braket task cancellation failed.');
+    }
+  };
+
+  const showDemo = () => {
+    setTask(null);
+    setLocalResult(null);
+    setExecutionState('AUTHENTICATING');
+    setNotice('Running the Braket local statevector simulator. No AWS request will be sent.');
+    runLocalQuantumSimulation(shots)
+      .then(result => {
+        if (result.awsTaskExecuted || result.state !== 'SIMULATION_ONLY') {
+          throw new Error('Local simulator returned an invalid execution record');
+        }
+        setLocalResult(result);
+        setExecutionState('SIMULATION_ONLY');
+        setNotice('Local quantum simulation completed. DEMO — NO AWS TASK EXECUTED.');
+      })
+      .catch(error => {
+        setExecutionState(capabilities?.state ?? 'NOT_CONFIGURED');
+        setNotice(error instanceof Error ? error.message : 'Local quantum simulator is unavailable.');
+      });
+  };
+
+  const stateLabel: Record<ExecutionState, string> = {
+    NOT_CONFIGURED: 'Not configured',
+    AUTHENTICATING: 'Authenticating',
+    READY: 'Ready',
+    SUBMITTED: 'Submitted / queued',
+    RUNNING: 'Running',
+    COMPLETED: 'Completed with verified results',
+    FAILED: 'Failed',
+    CANCELLED: 'Cancelled',
+    SIMULATION_ONLY: 'DEMO — NO AWS TASK EXECUTED',
+  };
+
+  if (!isModalOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
@@ -70,10 +146,10 @@ export const AwsDeployModal: React.FC = () => {
             </div>
             <div>
               <h3 className="font-mono text-base font-bold text-white">
-                One-Click AWS Quantum Cloud Deployment
+                Amazon Braket Task Console
               </h3>
               <p className="text-xs text-slate-400">
-                CloudFormation Stack • Amazon Braket Quantum QPU • ECS Fargate
+                Backend-authenticated task submission • No browser AWS credentials
               </p>
             </div>
           </div>
@@ -94,12 +170,10 @@ export const AwsDeployModal: React.FC = () => {
           <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-500/50 shadow-inner font-sans text-xs">
             <div className="flex items-center gap-2 mb-1.5 text-amber-300 font-mono font-bold">
               <ShieldCheck className="w-4 h-4 text-amber-400" />
-              <span>AWS Connection Reality &amp; Security Architecture:</span>
+              <span>Execution and authentication status:</span>
             </div>
             <p className="text-slate-300 leading-relaxed">
-              <strong>Is this a real connection to AWS?</strong> In this client-side browser environment, this interface models the real CloudFormation, Amazon Braket, and S3 deployment pipeline using an interactive deterministic simulation. 
-              <strong>No live AWS root or access keys are embedded in browser JavaScript</strong>, ensuring adherence to strict cloud security and least-privilege practices. 
-              For production execution, the system dispatches tasks via an authenticated server-side API route using <code>boto3</code> and the <code>amazon-braket-sdk</code>.
+              <strong>{stateLabel[executionState]}.</strong> AWS tasks are submitted only through the authenticated Python backend, using its AWS credential chain. This modal does not provision CloudFormation, IAM roles, ECS services, or buckets. A completed state requires a backend task record and retrieved measurements.
             </p>
           </div>
 
@@ -107,13 +181,10 @@ export const AwsDeployModal: React.FC = () => {
           <div className="p-4 rounded-xl bg-gradient-to-br from-cyan-950/40 via-purple-950/30 to-slate-900 border border-cyan-500/40 shadow-inner">
             <div className="flex items-center gap-2 mb-2 text-cyan-300 font-mono text-xs font-semibold">
               <Cpu className="w-4 h-4 text-cyan-400" />
-              <span>How IFT Protects Topological Qubits</span>
+              <span>Research interpretation</span>
             </div>
             <p className="text-xs text-slate-200 leading-relaxed font-sans">
-              <strong>Information Field Theory (IFT)</strong> provides a foundational framework for designing and understanding topological qubits. 
-              By modeling the system using <strong>high-genus manifolds</strong> (&Sigma;<sub>g</sub>, g=2), IFT predicts how to protect quantum information 
-              by encoding it in the <strong>global topology of the system</strong>. Because logical states are non-local topological invariants (homology cycles &beta;<sub>1</sub>), 
-              the qubits are naturally <strong>immune to local environmental noise</strong> such as thermal phonons, stray magnetic fields, and local dephasing.
+              IFT and the proposed high-genus encoding are theoretical research hypotheses. The displayed manifold is a model; it does not establish a hardware encoding, topological protection, or immunity to environmental noise. AWS task results are reported separately from these interpretations.
             </p>
           </div>
 
@@ -122,66 +193,99 @@ export const AwsDeployModal: React.FC = () => {
             <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
               <div className="flex items-center gap-2 text-cyan-400 font-bold mb-1">
                 <Cpu className="w-4 h-4" />
-                <span>Amazon Braket</span>
+                <span>{capabilities?.deviceName ?? 'Configured Braket device'}</span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Direct execution on SV1 Quantum Simulator &amp; Superconducting QPUs.
+                {capabilities?.deviceType === 'QPU' ? 'Physical QPU task target.' : capabilities?.deviceType === 'SIMULATOR' ? 'AWS cloud simulator task target.' : 'Device type is not verified until backend readiness succeeds.'}
               </p>
             </div>
 
             <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
               <div className="flex items-center gap-2 text-purple-400 font-bold mb-1">
                 <Server className="w-4 h-4" />
-                <span>ECS Fargate</span>
+                <span>Local simulator</span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Containerized Classiq synthesis &amp; GUDHI persistent homology pipeline.
+                Braket local CPU statevector execution; no AWS task is created.
               </p>
             </div>
 
             <div className="p-3 bg-slate-950 rounded-xl border border-slate-800">
               <div className="flex items-center gap-2 text-amber-400 font-bold mb-1">
                 <Layers className="w-4 h-4" />
-                <span>S3 Data Lake</span>
+                <span>Braket task output</span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Immutable storage for <code>paired_benchmark.json</code> and manifold checkpoints.
+                AWS output location is shown only when returned by the task record.
               </p>
             </div>
           </div>
 
-          {/* Deployment Progress Bar & Trigger */}
+          {/* Backend task status */}
           <div className="p-4 bg-slate-950 rounded-xl border border-slate-800">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-mono text-slate-300">
-                Stack Deployment Status:
+                Braket execution state:
               </span>
-              <span className="text-xs font-mono font-bold text-amber-400">
-                {deployStep === 0
-                  ? 'Ready to Deploy'
-                  : deployStep === 4
-                  ? 'Stack Provisioned (100%)'
-                  : `Deploying Stage ${deployStep}/4...`}
+              <span className={`text-xs font-mono font-bold ${executionState === 'COMPLETED' ? 'text-emerald-400' : executionState === 'FAILED' ? 'text-rose-400' : 'text-amber-400'}`}>
+                {stateLabel[executionState]}
               </span>
             </div>
-
-            {/* Progress line */}
-            <div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden border border-slate-800 mb-4">
-              <div
-                className="bg-gradient-to-r from-amber-500 to-cyan-500 h-full rounded-full transition-all duration-700"
-                style={{ width: `${(deployStep / 4) * 100}%` }}
-              />
-            </div>
-
-            {/* Log Stream Output */}
-            {logs.length > 0 && (
-              <div className="p-3 bg-slate-900/90 rounded-lg border border-slate-800 font-mono text-[11px] text-slate-300 space-y-1.5 max-h-40 overflow-y-auto">
-                {logs.map((log, idx) => (
-                  <div key={idx} className={log.includes('[SUCCESS]') ? 'text-emerald-400 font-bold' : ''}>
-                    {log}
-                  </div>
-                ))}
-              </div>
+            <p className="mb-3 text-xs text-slate-400">{notice}</p>
+            {capabilities?.state === 'READY' && !task && executionState === 'READY' && (
+              <label className="flex items-center gap-3 text-xs text-slate-300">
+                Shots
+                <input
+                  type="number"
+                  min={1}
+                  max={100000}
+                  step={1}
+                  value={shots}
+                  onChange={event => setShots(Math.max(1, Math.min(100000, Number(event.target.value) || 1)))}
+                  className="w-28 rounded border border-slate-700 bg-slate-900 px-2 py-1 text-white"
+                />
+              </label>
+            )}
+            {task && (
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono text-slate-300">
+                <div><dt className="text-slate-500">Task ARN</dt><dd className="break-all">{task.taskArn}</dd></div>
+                <div><dt className="text-slate-500">Region / device</dt><dd className="break-all">{task.region} / {task.deviceArn}</dd></div>
+                <div><dt className="text-slate-500">Submitted / shots</dt><dd>{task.submittedAt} / {task.shots}</dd></div>
+                {task.completedAt && <div><dt className="text-slate-500">Completed</dt><dd>{task.completedAt}</dd></div>}
+                {task.s3OutputLocation && <div className="sm:col-span-2"><dt className="text-slate-500">S3 output</dt><dd className="break-all">{task.s3OutputLocation}</dd></div>}
+                {task.executionError && <div className="sm:col-span-2 text-rose-300"><dt className="text-slate-500">Execution error</dt><dd>{task.executionError}</dd></div>}
+                {task.measurementResults && <div className="sm:col-span-2"><dt className="text-slate-500">Retrieved measurement results</dt><dd className="break-all">{JSON.stringify(task.measurementResults.measurementCounts ?? task.measurementResults.measurements)}</dd></div>}
+              </dl>
+            )}
+            {localResult && (
+              <dl className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono text-slate-300">
+                <div><dt className="text-slate-500">Local simulator</dt><dd>{localResult.device}</dd></div>
+                <div><dt className="text-slate-500">Shots / measurement counts</dt><dd>{localResult.shots} / {JSON.stringify(localResult.measurementCounts)}</dd></div>
+              </dl>
+            )}
+            {executionState === 'SIMULATION_ONLY' && (
+              <button
+                onClick={() => {
+                  setLocalResult(null);
+                  setExecutionState('AUTHENTICATING');
+                  getBraketCapabilities()
+                    .then(result => {
+                      setCapabilities(result);
+                      setExecutionState(result.state);
+                      setNotice(result.reason ?? 'AWS readiness checked. No task has been submitted.');
+                    })
+                    .catch(error => {
+                      setExecutionState('NOT_CONFIGURED');
+                      setNotice(error instanceof Error ? error.message : 'Braket backend is unavailable.');
+                    });
+                }}
+                className="mt-3 px-3 py-1.5 rounded bg-slate-800 text-slate-300 font-mono text-xs"
+              >
+                Recheck AWS readiness
+              </button>
+            )}
+            {executionState === 'NOT_CONFIGURED' && (
+              <div className="flex items-center gap-2 text-xs text-amber-300"><AlertTriangle className="h-4 w-4" />No Braket task can be submitted until backend authentication and device configuration are ready.</div>
             )}
           </div>
 
@@ -190,7 +294,7 @@ export const AwsDeployModal: React.FC = () => {
         {/* Footer Actions */}
         <div className="px-6 py-4 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between">
           <span className="text-xs font-mono text-slate-400">
-            Region: us-east-1 (N. Virginia)
+            Region: {capabilities?.region ?? 'not verified'}
           </span>
 
           <div className="flex items-center gap-3">
@@ -201,33 +305,26 @@ export const AwsDeployModal: React.FC = () => {
               Cancel
             </button>
             <button
-              onClick={startDeployment}
-              disabled={isDeploying || deployStep === 4}
+              onClick={() => void submitTask()}
+              disabled={executionState !== 'READY' || Boolean(task) || shots < 1}
               className={`px-5 py-2 rounded-xl font-mono text-xs font-bold flex items-center gap-2 transition shadow-lg ${
-                deployStep === 4
-                  ? 'bg-emerald-600 text-white cursor-default'
-                  : isDeploying
-                  ? 'bg-amber-600 text-white cursor-wait'
+                executionState !== 'READY' || task
+                  ? 'bg-slate-700 text-slate-400 cursor-not-allowed'
                   : 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-amber-500/20'
               }`}
             >
-              {deployStep === 4 ? (
-                <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Deployed to AWS</span>
-                </>
-              ) : isDeploying ? (
-                <>
-                  <Cloud className="w-4 h-4 animate-bounce" />
-                  <span>Provisioning Stack...</span>
-                </>
-              ) : (
-                <>
-                  <Play className="w-4 h-4 fill-current" />
-                  <span>One-Click Deploy to AWS</span>
-                </>
-              )}
+              <Play className="w-4 h-4 fill-current" />
+              <span>Submit Braket task</span>
             </button>
+            {task && ['SUBMITTED', 'RUNNING'].includes(executionState) && (
+              <button onClick={() => void cancelTask()} className="px-4 py-2 rounded-xl bg-rose-950 text-rose-300 font-mono text-xs">Cancel task</button>
+            )}
+            {!task && (
+              <button onClick={showDemo} className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-mono text-xs">
+                Run local simulator
+              </button>
+            )}
+            {executionState === 'COMPLETED' && <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-label="Verified task completed" />}
           </div>
         </div>
 

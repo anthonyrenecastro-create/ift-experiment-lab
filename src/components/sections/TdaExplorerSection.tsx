@@ -32,14 +32,13 @@ export const TdaExplorerSection: React.FC = () => {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-800/60 text-xs font-mono text-emerald-400 mb-3">
               <Compass className="w-3.5 h-3.5" />
-              <span>src/manifold/invariants.py • src/topology/betti.py</span>
+              <span>Generated graph topology • schematic persistence</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight font-sans">
               Topological Data Analysis <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-purple-400">(TDA) Explorer</span>
             </h2>
             <p className="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl">
-              Persistent homology and Betti numbers identify structural voids and homological cycles in the quantum circuit. 
-              Topological surgery repairs degraded cycles to maintain fault-tolerant logical states.
+              This view displays a generated graph and schematic persistence values. It does not compute persistent homology, represent a quantum circuit, or repair hardware.
             </p>
           </div>
 
@@ -55,7 +54,7 @@ export const TdaExplorerSection: React.FC = () => {
               }`}
             >
               <Scissors className={`w-4 h-4 ${isPerformingSurgery ? 'animate-spin' : ''}`} />
-              <span>{isPerformingSurgery ? 'Executing Surgery...' : 'Execute Topological Surgery'}</span>
+              <span>{isPerformingSurgery ? 'Applying graph edit...' : 'Apply graph edit demo'}</span>
             </button>
           </div>
         </div>
@@ -78,7 +77,7 @@ export const TdaExplorerSection: React.FC = () => {
                     className="absolute top-4 left-1/2 -translate-x-1/2 z-20 px-5 py-2.5 rounded-xl bg-slate-900/90 border border-rose-500/80 shadow-2xl backdrop-blur-md flex items-center gap-3 text-xs font-mono text-rose-300"
                   >
                     <div className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></div>
-                    <span>src/topology/surgery.py: Excising noisy non-contractible links &amp; re-stitching geodesic boundary loops...</span>
+                    <span>Applying a local edit to generated graph weights; no AWS or hardware task is involved...</span>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -86,7 +85,7 @@ export const TdaExplorerSection: React.FC = () => {
               {surgeryResults && !isPerformingSurgery && (
                 <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-xl bg-emerald-950/90 border border-emerald-500/80 shadow-2xl backdrop-blur-md flex items-center gap-2 text-xs font-mono text-emerald-300">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span>Surgery Complete: Excised {surgeryResults.cutCount} high-noise couplers • Stitched {surgeryResults.stitchedCount} boundary stabilizers</span>
+                  <span>Graph edit complete: marked {surgeryResults.cutCount} edges and {surgeryResults.stitchedCount} additional edges; no stabilizers or hardware were changed.</span>
                 </div>
               )}
             </div>
@@ -137,20 +136,20 @@ export const TdaExplorerSection: React.FC = () => {
                 {/* Betti Numbers Display (src/topology/betti.py) */}
                 <div className="mb-4">
                   <span className="text-[11px] font-mono text-slate-400 block mb-2 uppercase font-semibold">
-                    Topological Invariants: Betti Numbers
+                    Analytic surface invariants (not computed from this graph)
                   </span>
                   <div className="grid grid-cols-3 gap-2 font-mono text-center">
                     <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                       <span className="text-[10px] text-slate-400 block font-sans">β₀ (Components)</span>
-                      <span className="text-base font-bold text-cyan-400">{selectedVoid.betti.b0}</span>
+                      <span className="text-base font-bold text-cyan-400">{selectedVoid.betti.b0 ?? 'N/A'}</span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                       <span className="text-[10px] text-slate-400 block font-sans">β₁ (1D Cycles)</span>
-                      <span className="text-base font-bold text-purple-400">{selectedVoid.betti.b1}</span>
+                      <span className="text-base font-bold text-purple-400">{selectedVoid.betti.b1 ?? 'N/A'}</span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                       <span className="text-[10px] text-slate-400 block font-sans">β₂ (2D Voids)</span>
-                      <span className="text-base font-bold text-emerald-400">{selectedVoid.betti.b2}</span>
+                      <span className="text-base font-bold text-emerald-400">{selectedVoid.betti.b2 ?? 'N/A'}</span>
                     </div>
                   </div>
                 </div>
@@ -158,24 +157,24 @@ export const TdaExplorerSection: React.FC = () => {
                 {/* Persistent Homology Metrics (src/topology/persistent.py) */}
                 <div>
                   <span className="text-[11px] font-mono text-slate-400 block mb-2 uppercase font-semibold">
-                    Persistent Homology Filtration (ε Scale)
+                    Schematic persistence values (not computed)
                   </span>
                   <div className="space-y-2 font-mono text-xs">
                     <div className="flex justify-between p-2 rounded-lg bg-slate-950/70 border border-slate-800/80">
                       <span className="text-slate-400">Filtration Birth (ε_b):</span>
-                      <span className="text-white font-semibold">{selectedVoid.persistence.birth}</span>
+                      <span className="text-white font-semibold">{selectedVoid.persistence.birth ?? 'Not computed'}</span>
                     </div>
                     <div className="flex justify-between p-2 rounded-lg bg-slate-950/70 border border-slate-800/80">
                       <span className="text-slate-400">Filtration Death (ε_d):</span>
-                      <span className="text-white font-semibold">{selectedVoid.persistence.death}</span>
+                      <span className="text-white font-semibold">{selectedVoid.persistence.death ?? 'Not computed'}</span>
                     </div>
                     <div className="flex justify-between p-2 rounded-lg bg-slate-950/70 border border-slate-800/80">
                       <span className="text-slate-400">Persistence Lifetime (τ):</span>
-                      <span className="text-emerald-400 font-semibold">{selectedVoid.persistence.lifetime} (High)</span>
+                      <span className="text-emerald-400 font-semibold">{selectedVoid.persistence.lifetime ?? 'Not computed'}</span>
                     </div>
                     <div className="flex justify-between p-2 rounded-lg bg-slate-950/70 border border-slate-800/80">
-                      <span className="text-slate-400">Topological Confidence:</span>
-                      <span className="text-cyan-400 font-semibold">{(selectedVoid.persistence.confidence * 100).toFixed(1)}%</span>
+                      <span className="text-slate-400">Confidence / uncertainty:</span>
+                      <span className="text-cyan-400 font-semibold">Not estimated</span>
                     </div>
                   </div>
                 </div>
@@ -186,52 +185,14 @@ export const TdaExplorerSection: React.FC = () => {
             {/* Persistent Barcode Mini-Diagram */}
             <div className="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl">
               <span className="text-xs font-mono font-semibold text-white block mb-2">
-                Vietoris-Rips Persistence Barcode
+                Persistence Schematic (Illustrative Only)
               </span>
               <p className="text-[11px] text-slate-400 mb-3">
-                Features with long horizontal persistence intervals correspond to genuine topological invariants, while short bars represent high-frequency noise.
+                The bars are not computed from a point cloud or filtration and must not be interpreted as observed topological features.
               </p>
               
-              <div className="space-y-2 font-mono text-[11px]">
-                <div>
-                  <div className="flex justify-between text-slate-400 mb-0.5">
-                    <span className="font-sans">H₁ Generator (Handle α):</span>
-                    <span className="text-purple-400">0.12 → 4.85</span>
-                  </div>
-                  <div className="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-800">
-                    <div className="bg-purple-500 h-full rounded-full ml-[2%] w-[90%]"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-slate-400 mb-0.5">
-                    <span className="font-sans">H₁ Generator (Handle β):</span>
-                    <span className="text-purple-400">0.14 → 4.92</span>
-                  </div>
-                  <div className="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-800">
-                    <div className="bg-purple-500 h-full rounded-full ml-[3%] w-[92%]"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-slate-400 mb-0.5">
-                    <span className="font-sans">H₂ Cavity (γ-Neck):</span>
-                    <span className="text-emerald-400">0.35 → 3.88</span>
-                  </div>
-                  <div className="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-800">
-                    <div className="bg-emerald-500 h-full rounded-full ml-[7%] w-[72%]"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-slate-400 mb-0.5">
-                    <span className="font-sans">Noise Perturbations:</span>
-                    <span className="text-slate-400">0.80 → 1.15</span>
-                  </div>
-                  <div className="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-800">
-                    <div className="bg-slate-600 h-full rounded-full ml-[16%] w-[7%]"></div>
-                  </div>
-                </div>
+              <div className="flex h-24 items-center justify-center rounded-lg border border-dashed border-slate-700 bg-slate-950 text-center font-mono text-xs text-slate-500">
+                No point-cloud filtration has been computed.
               </div>
             </div>
 

@@ -217,6 +217,8 @@ export const ExperimentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           euler_characteristic: currentGenusData.eulerCharacteristic,
           betti_1: currentGenusData.betti1,
           laplacian_spectral_gap: currentGenusData.laplacianSpectralGap,
+          curvature_mean: currentGenusData.curvatureMean,
+          defect_density: currentGenusData.defectDensity,
         },
         wfb_metrics: wfbMetrics,
         pde_l2_norms: pdeFields.map(f => computeL2Norm(f, 0.2)),
@@ -290,7 +292,7 @@ export const ExperimentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         currentGenusData,
         providersStatus: {
           classicalLorenz: 'STREAMING',
-          classiqProvider: isAdaptive ? 'SYNTHESIZED' : 'IDLE',
+          classiqProvider: 'IDLE',
           simulatorProvider: 'ACTIVE',
           tenPdeEngine: isPDERunning ? 'COMPUTING' : 'IDLE',
         },

@@ -30,7 +30,7 @@ export const FooterAndProvenance: React.FC = () => {
             </div>
             <div className="flex items-center gap-2 text-slate-400 text-[11px]">
               <GitBranch className="w-3.5 h-3.5 text-cyan-400" />
-              <span>main [commit 8e41a9d]</span>
+              <span>Source snapshot: worktree</span>
             </div>
           </div>
 
@@ -42,32 +42,32 @@ export const FooterAndProvenance: React.FC = () => {
                 <span className="text-slate-400 block text-[10px] uppercase font-bold mb-1">
                   Python Environment
                 </span>
-                <span className="text-white font-semibold block">Python 3.11.8 (Conda)</span>
-                <span className="text-slate-400 text-[11px]">NumPy 1.26.4 • SciPy 1.12.0</span>
+                  <span className="text-white font-semibold block">Python API</span>
+                <span className="text-slate-400 text-[11px]">Versions are declared in backend/requirements.txt</span>
               </div>
 
               <div className="p-3 bg-slate-950/70 rounded-xl border border-slate-800/80">
                 <span className="text-slate-400 block text-[10px] uppercase font-bold mb-1">
                   Quantum Compiler
                 </span>
-                <span className="text-purple-400 font-semibold block">Classiq SDK v0.42.0</span>
-                <span className="text-slate-400 text-[11px]">Qiskit 1.0.2 Transpiler</span>
+                <span className="text-purple-400 font-semibold block">No compiler configured</span>
+                <span className="text-slate-400 text-[11px]">Classiq and Qiskit are not integrated</span>
               </div>
 
               <div className="p-3 bg-slate-950/70 rounded-xl border border-slate-800/80">
                 <span className="text-slate-400 block text-[10px] uppercase font-bold mb-1">
                   Topological Engine
                 </span>
-                <span className="text-emerald-400 font-semibold block">GUDHI 3.9.0 &amp; Giotto-tda</span>
-                <span className="text-slate-400 text-[11px]">Vietoris-Rips Persistent Invariants</span>
+                <span className="text-emerald-400 font-semibold block">Generated topology models</span>
+                <span className="text-slate-400 text-[11px]">No GUDHI or Giotto-tda integration</span>
               </div>
 
               <div className="p-3 bg-slate-950/70 rounded-xl border border-slate-800/80">
                 <span className="text-slate-400 block text-[10px] uppercase font-bold mb-1">
                   Execution Backend
                 </span>
-                <span className="text-cyan-400 font-semibold block">AWS Braket SV1 Simulator</span>
-                <span className="text-slate-400 text-[11px]">Density Matrix Master Equation</span>
+                <span className="text-cyan-400 font-semibold block">Braket: backend status required</span>
+                <span className="text-slate-400 text-[11px]">No task is implied by this dashboard</span>
               </div>
             </div>
 
@@ -104,7 +104,7 @@ export const FooterAndProvenance: React.FC = () => {
                 className="px-3 py-1.5 rounded-lg bg-amber-950/60 hover:bg-amber-900/60 text-amber-300 border border-amber-800/80 hover:border-amber-600 transition flex items-center gap-2"
               >
                 <Cloud className="w-3.5 h-3.5 text-amber-400" />
-                <span>Deploy to AWS (1-Click)</span>
+                <span>Open Braket task console</span>
               </button>
             </div>
 
@@ -120,7 +120,7 @@ export const FooterAndProvenance: React.FC = () => {
           <div className="flex items-center gap-4">
             <span>License: Apache 2.0</span>
             <span>arXiv:2308.14812 [quant-ph]</span>
-            <span>Target QPU: AWS Braket Aspen-M3</span>
+            <span>AWS target: backend configuration</span>
           </div>
         </div>
 
