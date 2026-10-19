@@ -100,7 +100,7 @@ def read_measurements(s3_client: Any, bucket: str, directory: str) -> dict[str, 
 
 def task_record(task_arn: str, region: str) -> dict[str, Any]:
     from botocore.exceptions import BotoCoreError, ClientError
-    task = aws_session(region).client("braket").get_quantum_task(taskArn=task_arn)
+    task = aws_session(region).client("braket").get_quantum_task(quantumTaskArn=task_arn)
     status = task.get("status")
     submitted_at = as_iso(task.get("createdAt"))
     shots = task.get("shots")

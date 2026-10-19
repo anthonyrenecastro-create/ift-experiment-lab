@@ -27,7 +27,7 @@ class handler(BaseHTTPRequestHandler):
             return
         try:
             from botocore.exceptions import BotoCoreError, ClientError
-            aws_session(region).client("braket").cancel_quantum_task(taskArn=task_arn)
+            aws_session(region).client("braket").cancel_quantum_task(quantumTaskArn=task_arn)
         except (BotoCoreError, ClientError):
             _send(self, 502, {"detail": "Braket task cancellation failed"})
             return
