@@ -40,9 +40,9 @@ def build_field_qasm(angles: list[float]) -> str:
     ]
     for i, a in enumerate(angles):
         lines.append(f"ry({a:.6f}) q[{i}];")
-    lines.append("cx q[0], q[1];")
-    lines.append("cx q[1], q[2];")
-    lines.append("cx q[2], q[3];")
+    lines.append("cnot q[0], q[1];")
+    lines.append("cnot q[1], q[2];")
+    lines.append("cnot q[2], q[3];")
     for i in range(4):
         lines.append(f"b[{i}] = measure q[{i}];")
     return "\n".join(lines) + "\n"
