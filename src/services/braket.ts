@@ -84,6 +84,19 @@ export async function getBraketTask(taskArn: string): Promise<BraketTaskRecord> 
   return validateBraketTask(await request<unknown>(`/api/braket/task?taskArn=${encodeURIComponent(taskArn)}`));
 }
 
+export interface BraketTaskList {
+  tasks: BraketTaskRecord[];
+  count: number;
+}
+
+export async function listBraketTasks(limit = 50): Promise<BraketTaskList> {
+  const data = await request<{ tasks: unknown[]; count: number }>(`/api/braket/tasks?limit=${limit}`);
+  return {
+    tasks: (data.tasks || []).map(validateBraketTask),
+    count: data.count || 0,
+  };
+}
+
 export async function cancelBraketTask(taskArn: string): Promise<BraketTaskRecord> {
   return validateBraketTask(await request<unknown>('/api/braket/cancel', {
     method: 'POST',

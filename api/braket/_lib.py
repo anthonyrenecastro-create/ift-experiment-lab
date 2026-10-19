@@ -111,7 +111,12 @@ def task_record(task_arn: str, region: str) -> dict[str, Any]:
     if not status or not submitted_at or not shots or not device_arn or task_region != region:
         raise ValueError("Braket returned an incomplete task record")
     if device_arn != os.getenv("BRAKET_DEVICE_ARN"):
-        raise PermissionError("Braket task does not belong to the configured device")
+        # Normalize: Braket may echo the ARN with the region filled in
+        def _norm(a: str) -> str:
+            p = a.split(":", 5)
+            return ":".join(p[:3] + ["", p[4], p[5]]) if len(p) == 6 else a
+        if _norm(device_arn) != _norm(os.getenv("BRAKET_DEVICE_ARN", "")):
+            raise PermissionError("Braket task does not belong to the configured device")
     measurements = None
     if status == "COMPLETED":
         if not output_bucket or not output_directory:
@@ -135,3 +140,84 @@ def task_record(task_arn: str, region: str) -> dict[str, Any]:
         "measurementResults": measurements,
         "executionError": task.get("failureReason"),
     }
+
+
+# ---------------------------------------------------------------------------
+# Backend task-record store (S3-backed).
+#
+# Every submitted task gets a durable backend record at
+#   s3://<bucket>/ift-experiment-lab/task-records/<taskId>.json
+# independent of the live Braket API. When measurements are retrieved for a
+# COMPLETED task, the stored record is updated in place. This is the
+# backend's own task history — the foundation for the task console UI.
+# ---------------------------------------------------------------------------
+
+TASK_RECORDS_PREFIX = "ift-experiment-lab/task-records"
+
+
+def task_id_from_arn(task_arn: str) -> str:
+    return task_arn.rstrip("/").split("/")[-1]
+
+
+def save_task_record(record: dict[str, Any]) -> None:
+    """Persist a task record to S3 (create or overwrite)."""
+    from botocore.exceptions import BotoCoreError, ClientError
+    bucket = os.getenv("BRAKET_S3_BUCKET", "")
+    region = os.getenv("AWS_REGION", "")
+    if not bucket or not region:
+        raise ValueError("S3 task-record store is not configured")
+    task_id = task_id_from_arn(record["taskArn"])
+    key = f"{TASK_RECORDS_PREFIX}/{task_id}.json"
+    body = json.dumps({**record, "recordUpdatedAt": datetime.now(timezone.utc).isoformat()},
+                      indent=2).encode("utf-8")
+    aws_session(region).client("s3").put_object(
+        Bucket=bucket, Key=key, Body=body, ContentType="application/json")
+
+
+def get_stored_task_record(task_arn: str) -> dict[str, Any] | None:
+    """Fetch a stored task record, or None if absent."""
+    from botocore.exceptions import ClientError
+    bucket = os.getenv("BRAKET_S3_BUCKET", "")
+    region = os.getenv("AWS_REGION", "")
+    if not bucket or not region:
+        return None
+    key = f"{TASK_RECORDS_PREFIX}/{task_id_from_arn(task_arn)}.json"
+    try:
+        obj = aws_session(region).client("s3").get_object(Bucket=bucket, Key=key)
+        return json.loads(obj["Body"].read().decode("utf-8"))
+    except ClientError as e:
+        if e.response.get("Error", {}).get("Code") in ("NoSuchKey", "404"):
+            return None
+        raise
+
+
+def list_task_records(limit: int = 50) -> list[dict[str, Any]]:
+    """List stored task records, newest first (by S3 LastModified)."""
+    bucket = os.getenv("BRAKET_S3_BUCKET", "")
+    region = os.getenv("AWS_REGION", "")
+    if not bucket or not region:
+        return []
+    s3 = aws_session(region).client("s3")
+    records: list[dict[str, Any]] = []
+    token: str | None = None
+    while len(records) < limit:
+        kwargs: dict[str, Any] = {"Bucket": bucket, "Prefix": TASK_RECORDS_PREFIX + "/",
+                                  "MaxKeys": min(limit, 100)}
+        if token:
+            kwargs["ContinuationToken"] = token
+        resp = s3.list_objects_v2(**kwargs)
+        for obj in resp.get("Contents", []):
+            if len(records) >= limit:
+                break
+            try:
+                body = s3.get_object(Bucket=bucket, Key=obj["Key"])["Body"].read()
+                rec = json.loads(body.decode("utf-8"))
+                rec["_s3LastModified"] = as_iso(obj.get("LastModified"))
+                records.append(rec)
+            except Exception:
+                continue
+        token = resp.get("NextContinuationToken")
+        if not token or not resp.get("IsTruncated"):
+            break
+    records.sort(key=lambda r: r.get("submittedAt") or "", reverse=True)
+    return records

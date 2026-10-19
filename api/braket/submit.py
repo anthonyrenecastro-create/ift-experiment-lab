@@ -11,7 +11,7 @@ import uuid
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(__file__))
-from _lib import _send, _read_json, check_token, get_config, aws_session
+from _lib import _send, _read_json, check_token, get_config, aws_session, save_task_record
 
 
 class handler(BaseHTTPRequestHandler):
@@ -67,7 +67,7 @@ class handler(BaseHTTPRequestHandler):
         except (NoCredentialsError, BotoCoreError, ClientError):
             _send(self, 502, {"detail": "Braket task submission failed"})
             return
-        _send(self, 202, {
+        record = {
             "taskArn": task_arn,
             "region": region,
             "deviceArn": device_arn,
@@ -78,7 +78,13 @@ class handler(BaseHTTPRequestHandler):
             "s3OutputLocation": None,
             "measurementResults": None,
             "executionError": None,
-        })
+        }
+        # Persist the backend task record (best-effort; the Braket task exists regardless)
+        try:
+            save_task_record(record)
+        except Exception:
+            pass
+        _send(self, 202, record)
 
     def log_message(self, *args):
         pass

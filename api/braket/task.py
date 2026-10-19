@@ -8,7 +8,7 @@ import sys
 from urllib.parse import urlparse, parse_qs
 
 sys.path.insert(0, os.path.dirname(__file__))
-from _lib import _send, check_token, task_record
+from _lib import _send, check_token, task_record, save_task_record
 
 
 class handler(BaseHTTPRequestHandler):
@@ -27,7 +27,14 @@ class handler(BaseHTTPRequestHandler):
             _send(self, 400, {"detail": "Task region does not match backend configuration"})
             return
         try:
-            _send(self, 200, task_record(task_arn, region))
+            record = task_record(task_arn, region)
+            # Refresh the stored backend record; once measurements are
+            # retrieved for a COMPLETED task they persist with the record.
+            try:
+                save_task_record(record)
+            except Exception:
+                pass
+            _send(self, 200, record)
         except PermissionError as e:
             _send(self, 403, {"detail": str(e)})
         except ValueError as e:
