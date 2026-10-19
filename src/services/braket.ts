@@ -97,6 +97,29 @@ export async function listBraketTasks(limit = 50): Promise<BraketTaskList> {
   };
 }
 
+export interface FieldExperimentProvenance {
+  fields: number[];
+  gridPoints: number;
+  dx: number;
+  dt: number;
+  steps: number;
+  evolvedTime: number;
+  l2Norms: number[];
+  encoding: string;
+}
+
+export async function submitFieldExperiment(
+  angles: number[],
+  shots: number,
+  label: string,
+  fieldProvenance: FieldExperimentProvenance,
+): Promise<BraketTaskRecord> {
+  return validateBraketTask(await request<unknown>('/api/braket/submit-field', {
+    method: 'POST',
+    body: JSON.stringify({ angles, shots, label, fieldProvenance }),
+  }));
+}
+
 export async function cancelBraketTask(taskArn: string): Promise<BraketTaskRecord> {
   return validateBraketTask(await request<unknown>('/api/braket/cancel', {
     method: 'POST',

@@ -14,6 +14,7 @@ import {
 import {
   getBraketCapabilities,
   submitBraketTask,
+  submitFieldExperiment,
   getBraketTask,
   listBraketTasks,
   cancelBraketTask,
@@ -21,7 +22,13 @@ import {
 import type {
   BraketCapabilities,
   BraketTaskRecord,
+  FieldExperimentProvenance,
 } from '../../services/braket.ts';
+import {
+  initializeTenFields,
+  evaluateFn,
+  computeL2Norm,
+} from '../../simulation/ten_pdes.ts';
 
 const TERMINAL = new Set(['COMPLETED', 'FAILED', 'CANCELLED']);
 
@@ -83,6 +90,11 @@ function TaskCard({ record, onRefresh, onCancel, refreshing }: {
       >
         <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${open ? '' : '-rotate-90'}`} />
         <span className="font-mono text-xs text-slate-300 truncate flex-1">{shortArn(record.taskArn)}</span>
+        {(record as { experimentType?: string }).experimentType === 'field-encoded' && (
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border bg-purple-950 text-purple-300 border-purple-800">
+            FIELD
+          </span>
+        )}
         {statusBadge(record.executionStatus)}
       </button>
       {open && (
@@ -93,6 +105,17 @@ function TaskCard({ record, onRefresh, onCancel, refreshing }: {
             <div><span className="text-slate-500 block">DEVICE</span><span className="text-slate-200">{record.deviceArn.split('/').pop()}</span></div>
             <div><span className="text-slate-500 block">REGION</span><span className="text-slate-200">{record.region}</span></div>
           </div>
+          {(record as { label?: string; encodingAngles?: number[] }).label && (
+            <div className="mt-3 text-xs font-mono">
+              <span className="text-slate-500 block mb-1">EXPERIMENT</span>
+              <span className="text-purple-300">{(record as { label?: string }).label}</span>
+              {(record as { encodingAngles?: number[] }).encodingAngles && (
+                <span className="text-slate-400 block mt-1">
+                  angles: {(record as { encodingAngles?: number[] }).encodingAngles!.map(a => a.toFixed(3)).join(' • ')}
+                </span>
+              )}
+            </div>
+          )}
           {record.executionError && (
             <div className="mt-3 flex items-start gap-2 text-xs text-red-400 font-mono">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -131,6 +154,10 @@ export const BraketConsoleSection: React.FC = () => {
   const [tasks, setTasks] = useState<BraketTaskRecord[]>([]);
   const [shots, setShots] = useState(100);
   const [submitting, setSubmitting] = useState(false);
+  const [fieldShots, setFieldShots] = useState(500);
+  const [fieldRunning, setFieldRunning] = useState(false);
+  const [fieldAngles, setFieldAngles] = useState<number[] | null>(null);
+  const [fieldError, setFieldError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const pollTimers = useRef<Map<string, ReturnType<typeof setInterval>>>(new Map());
@@ -194,6 +221,56 @@ export const BraketConsoleSection: React.FC = () => {
       setError(e instanceof Error ? e.message : 'Submission failed');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  /**
+   * IFT field-encoded experiment: evolve 4 real Ten-PDE fields with explicit
+   * Euler, take their L2 norms, encode as RY rotation angles, and submit the
+   * 4-qubit entangled circuit to Braket SV1. The measured distribution is a
+   * genuine quantum measurement of an IFT-derived state.
+   */
+  const runFieldExperiment = async () => {
+    setFieldError(null);
+    setFieldRunning(true);
+    try {
+      const fieldIds = [1, 3, 7, 10]; // Swift-Hohenberg, CGL, Cahn-Hilliard, Kuramoto-Sivashinsky
+      const gridPoints = 64;
+      const dx = 0.2;
+      const dt = 0.0001; // respects dt <= dx^4/16 for the biharmonic fields
+      const steps = 1000;
+      const fields = initializeTenFields(gridPoints, dx);
+      const evolved: Float64Array[] = fieldIds.map(id => Float64Array.from(fields[id - 1]));
+      for (let s = 0; s < steps; s++) {
+        for (let k = 0; k < fieldIds.length; k++) {
+          const dphi = evaluateFn(fieldIds[k], evolved[k], dx);
+          for (let i = 0; i < gridPoints; i++) evolved[k][i] += dt * dphi[i];
+        }
+      }
+      const norms = evolved.map(f => computeL2Norm(f, dx));
+      const angles = norms.map(n => Math.PI * Math.tanh(n / 2));
+      setFieldAngles(angles);
+      const provenance: FieldExperimentProvenance = {
+        fields: fieldIds,
+        gridPoints,
+        dx,
+        dt,
+        steps,
+        evolvedTime: dt * steps,
+        l2Norms: norms.map(n => parseFloat(n.toFixed(4))),
+        encoding: 'ry(pi*tanh(l2norm/2)) + CX ladder, 4 qubits',
+      };
+      const rec = await submitFieldExperiment(
+        angles, fieldShots,
+        `ift-fields [${fieldIds.join(',')}] t=${(dt * steps).toFixed(3)}`,
+        provenance,
+      );
+      upsertTask(rec);
+      startPolling(rec.taskArn);
+    } catch (e) {
+      setFieldError(e instanceof Error ? e.message : 'Field experiment failed');
+    } finally {
+      setFieldRunning(false);
     }
   };
 
@@ -287,6 +364,58 @@ export const BraketConsoleSection: React.FC = () => {
           {error && (
             <div className="mt-3 flex items-start gap-2 text-xs text-red-400 font-mono">
               <AlertTriangle className="w-4 h-4 shrink-0" /> <span>{error}</span>
+            </div>
+          )}
+        </div>
+
+        {/* IFT field-encoded experiment panel */}
+        <div className="rounded-2xl border border-purple-900/60 bg-purple-950/20 p-5 mb-8">
+          <div className="flex items-center gap-2 mb-2">
+            <Atom className="w-4 h-4 text-purple-300" />
+            <h3 className="text-base font-bold text-white font-sans">IFT Field-Encoded Experiment</h3>
+            <span className="px-2 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-800 text-[10px] font-mono font-semibold">
+              HYBRID • REAL FIELD DATA
+            </span>
+          </div>
+          <p className="text-slate-400 text-sm mb-4 max-w-3xl">
+            Evolves four real Ten-PDE fields (Swift–Hohenberg, Ginzburg–Landau, Cahn–Hilliard,
+            Kuramoto–Sivashinsky — 1000 explicit-Euler steps, dt = 10⁻⁴) in your browser, encodes
+            their L2 norms as RY rotation angles on 4 qubits with a CX entangling ladder, and
+            measures the distribution on Braket SV1. The result is a genuine quantum measurement
+            of an IFT-derived state — not a connectivity check.
+          </p>
+          <div className="flex flex-col sm:flex-row sm:items-end gap-4">
+            <div>
+              <label className="block text-xs font-mono text-slate-400 mb-1.5">SHOTS</label>
+              <input
+                type="number"
+                min={1}
+                max={100000}
+                value={fieldShots}
+                onChange={e => setFieldShots(Math.max(1, Math.min(100000, parseInt(e.target.value) || 1)))}
+                className="w-32 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-100 font-mono text-sm focus:outline-none focus:border-purple-500"
+              />
+            </div>
+            <div className="flex-1">
+              <span className="block text-xs font-mono text-slate-400 mb-1.5">ENCODING</span>
+              <span className="font-mono text-xs text-slate-300">
+                {fieldAngles
+                  ? fieldAngles.map(a => a.toFixed(3)).join('  •  ')
+                  : 'angles computed at run time from evolved fields'}
+              </span>
+            </div>
+            <button
+              onClick={runFieldExperiment}
+              disabled={!ready || fieldRunning}
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-500 hover:from-purple-500 hover:to-fuchsia-400 text-white font-mono text-sm font-bold transition shadow-lg disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+            >
+              {fieldRunning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Atom className="w-4 h-4" />}
+              {fieldRunning ? 'Evolving fields…' : 'Evolve & run on Braket'}
+            </button>
+          </div>
+          {fieldError && (
+            <div className="mt-3 flex items-start gap-2 text-xs text-red-400 font-mono">
+              <AlertTriangle className="w-4 h-4 shrink-0" /> <span>{fieldError}</span>
             </div>
           )}
         </div>
