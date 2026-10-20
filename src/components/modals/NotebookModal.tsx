@@ -108,7 +108,7 @@ export const NotebookModal: React.FC = () => {
               Markdown Cell [1]
             </div>
             <h4 className="text-sm font-bold text-cyan-300 mb-2 font-sans">
-              # Information Field Theory (IFT) to High-Genus Quantum Circuit
+              # Interplayed Field Theory (IFT) to High-Genus Quantum Circuit
             </h4>
             <p className="text-slate-300 font-sans leading-relaxed text-xs">
               The notebook runs a periodic one-dimensional numerical model of the proposed ten-field system. It does not map Lorenz dynamics into a quantum state or demonstrate topological protection.

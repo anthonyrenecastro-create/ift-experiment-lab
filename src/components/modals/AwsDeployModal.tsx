@@ -31,8 +31,23 @@ export const AwsDeployModal: React.FC = () => {
   const [localResult, setLocalResult] = useState<{ device: string; shots: number; measurementCounts: Record<string, number> } | null>(null);
   const [shots, setShots] = useState(100);
   const [notice, setNotice] = useState('');
+  const [localSimAvailable, setLocalSimAvailable] = useState<boolean | null>(null);
 
   const isModalOpen = activeModal === 'awsDeploy';
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+    let cancelled = false;
+    // The local simulator exists only in the optional local Python backend
+    // (backend/app.py, POST /api/braket/simulate/local). Hosted deployments
+    // serve api/braket/*.py, which has no such route and answers 404, while
+    // the real route answers 405 to a GET. Probe with GET so no simulation
+    // is executed, and only offer the button when the backend is connected.
+    fetch('/api/braket/simulate/local', { method: 'GET' })
+      .then(response => { if (!cancelled) setLocalSimAvailable(response.status !== 404); })
+      .catch(() => { if (!cancelled) setLocalSimAvailable(false); });
+    return () => { cancelled = true; };
+  }, [isModalOpen]);
 
   useEffect(() => {
     if (!isModalOpen || task) return;
@@ -320,9 +335,23 @@ export const AwsDeployModal: React.FC = () => {
               <button onClick={() => void cancelTask()} className="px-4 py-2 rounded-xl bg-rose-950 text-rose-300 font-mono text-xs">Cancel task</button>
             )}
             {!task && (
-              <button onClick={showDemo} className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-mono text-xs">
-                Run local simulator
-              </button>
+              <div className="flex flex-col items-end gap-1">
+                <button
+                  onClick={showDemo}
+                  disabled={localSimAvailable !== true}
+                  title={localSimAvailable === true
+                    ? 'Run the Braket local statevector simulator (no AWS task is created)'
+                    : 'Local simulator backend not connected'}
+                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-mono text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Run local simulator
+                </button>
+                {localSimAvailable === false && (
+                  <span className="text-[10px] font-mono text-slate-500">
+                    Local simulator backend not connected
+                  </span>
+                )}
+              </div>
             )}
             {executionState === 'COMPLETED' && <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-label="Verified task completed" />}
           </div>

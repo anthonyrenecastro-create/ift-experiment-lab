@@ -33,7 +33,7 @@ export const HeroChaosSection: React.FC = () => {
           </h1>
           <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
             In non-linear atmospheric convection, classical trajectories wander unpredictably across strange attractors. 
-            Information Field Theory (IFT) generalizes chaotic dynamical systems into probabilistic quantum field states, 
+            Interplayed Field Theory (IFT) generalizes chaotic dynamical systems into probabilistic quantum field states, 
             where the proposed relationship between field dynamics and topology remains a research hypothesis. The displayed manifold models do not demonstrate quantum encoding or protection from decoherence.
           </p>
         </div>
