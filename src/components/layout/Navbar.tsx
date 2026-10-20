@@ -88,7 +88,7 @@ export const Navbar: React.FC = () => {
           <button
             onClick={() => setActiveModal('geminiAnalyst')}
             className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-purple-500/20 to-cyan-500/20 hover:from-purple-500/30 hover:to-cyan-500/30 text-purple-200 border border-purple-500/40 font-mono text-xs transition shadow-sm"
-            title="Launch Evidence-Aware Gemini Scientific Analyst"
+            title="Launch Evidence-Aware Local Template Scientific Analyst"
           >
             <Bot className="w-3.5 h-3.5 text-purple-400" />
             <span className="hidden sm:inline">Analyst</span>

@@ -225,7 +225,7 @@ export const GeminiAnalystModal: React.FC = () => {
           {/* Ask Gemini Input */}
           <div className="p-4 rounded-xl bg-slate-950 border border-slate-800">
             <span className="font-mono text-xs text-slate-300 font-bold block mb-2">
-              Ask Evidence-Aware Scientific Analyst:
+              Ask Evidence-Aware Scientific Analyst (Local Template):
             </span>
             <form onSubmit={handleCustomQuery} className="flex gap-2">
               <input
